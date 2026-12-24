@@ -89,16 +89,20 @@ export default function SpinWheel({ restaurantId, items, initialOpen = false, on
 
     setIsSpinning(true);
 
-    let won: Awaited<ReturnType<typeof spinWheel>> = null;
+    let won: Awaited<ReturnType<typeof spinWheel>> = { status: "unavailable" };
     try {
       won = await spinWheel(restaurantId);
     } catch (error) {
       console.error("Çark çevrilemedi", error);
     }
-    const itemIndex = items.findIndex((i) => i.id === won?.itemId);
-    if (!won || itemIndex === -1) {
+    const itemIndex = won.status === "won" ? items.findIndex((i) => i.id === won.itemId) : -1;
+    if (won.status !== "won" || itemIndex === -1) {
       setIsSpinning(false);
-      toast.error("Çark şu an çevrilemiyor. Sayfayı yenileyip tekrar deneyin.");
+      toast.error(
+        won.status === "cooldown" ? "Çarkı 24 saatte bir çevirebilirsiniz. Daha sonra tekrar deneyin."
+        : won.status === "soldout" ? "Bugünkü kuponlar tükendi. Yarın tekrar deneyin."
+        : "Çark şu an çevrilemiyor. Sayfayı yenileyip tekrar deneyin."
+      );
       return;
     }
 

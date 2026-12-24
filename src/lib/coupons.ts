@@ -2,6 +2,13 @@ import { randomInt } from "crypto";
 
 export const COUPON_DAYS = 7;
 
+// Bir cihaz aynı restoranda bu süre içinde bir kez çevirebilir
+export const SPIN_COOLDOWN_SECONDS = 24 * 60 * 60;
+export const spinCookie = (restaurantId: string) => `eduqr_spin_${restaurantId}`;
+
+// Çerezi silen ya da betikle istek atanlara karşı: restoran başına son 24 saatteki en fazla kupon
+export const DAILY_COUPON_LIMIT = 200;
+
 // Karışan karakterler (0/O, 1/I/L) yok
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 

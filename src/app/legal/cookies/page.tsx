@@ -30,6 +30,7 @@ export default function CookiesPage() {
         rows={[
           ["eduqr_session", "EduQR", "Giriş yaptıktan sonra oturumunuzun sürdürülmesini sağlar (imzalı, httpOnly)", "30 gün veya çıkış yapana kadar"],
           ["eduqr_oauth", "EduQR", "Google ile giriş sırasında güvenlik doğrulaması (CSRF/PKCE) için kullanılır", "10 dakika"],
+          ["eduqr_spin_…", "EduQR", "Ödül çarkının aynı işletmede 24 saat içinde tekrar çevrilmesini engeller (httpOnly, yalnızca çarkı çevirirseniz)", "24 saat"],
           ["cookieNotice_v2 (localStorage)", "EduQR", "Çerez bilgilendirmesini gördüğünüzü hatırlar", "Siz silene kadar"],
           ["theme (localStorage)", "EduQR", "Açık/koyu tema tercihini hatırlar", "Siz silene kadar"],
           ["Çark çevirme zamanı ve kupon (localStorage)", "EduQR", "Menüdeki ödül çarkının kısa sürede tekrar çevrilmesini engeller ve kazandığınız kuponu gösterir", "Siz silene kadar"],

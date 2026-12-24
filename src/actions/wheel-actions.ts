@@ -2,8 +2,12 @@
 
 import { Prisma, PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { requireOwnRestaurant } from "@/lib/owner";
-import { COUPON_DAYS, pickWeighted, randomCode } from "@/lib/coupons";
+import { cookieOptions } from "@/lib/session";
+import {
+  COUPON_DAYS, DAILY_COUPON_LIMIT, SPIN_COOLDOWN_SECONDS, pickWeighted, randomCode, spinCookie,
+} from "@/lib/coupons";
 
 const prisma = new PrismaClient();
 
@@ -63,20 +67,38 @@ export async function getWheelItems(slug: string) {
 }
 
 // 5. Çarkı Çevir: ödülü sunucu seçer ve kupon oluşturur
-export async function spinWheel(restaurantId: string) {
+type SpinResult =
+  | { status: "won"; itemId: string; code: string; label: string; expiresAt: number }
+  | { status: "cooldown" | "soldout" | "unavailable" };
+
+export async function spinWheel(restaurantId: string): Promise<SpinResult> {
   const items = await prisma.wheelItem.findMany({
     where: { restaurantId, isActive: true, restaurant: { isActive: true } },
   });
   const item = pickWeighted(items);
-  if (!item) return null;
+  if (!item) return { status: "unavailable" };
+
+  const cookieStore = await cookies();
+  if (cookieStore.has(spinCookie(restaurantId))) return { status: "cooldown" };
 
   const expiresAt = new Date(Date.now() + COUPON_DAYS * 24 * 60 * 60 * 1000);
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      const { code } = await prisma.coupon.create({
-        data: { restaurantId, label: item.label, code: randomCode(), expiresAt },
+      const coupon = await prisma.$transaction(async (tx) => {
+        // Aynı anda gelen istekler sınırı aşmasın diye restoran satırı kilitlenir
+        await tx.$queryRaw`SELECT id FROM "Restaurant" WHERE id = ${restaurantId} FOR NO KEY UPDATE`;
+        const issued = await tx.coupon.count({
+          where: { restaurantId, createdAt: { gt: new Date(Date.now() - SPIN_COOLDOWN_SECONDS * 1000) } },
+        });
+        if (issued >= DAILY_COUPON_LIMIT) return null;
+        return tx.coupon.create({
+          data: { restaurantId, label: item.label, code: randomCode(), expiresAt },
+        });
       });
-      return { itemId: item.id, code, label: item.label, expiresAt: expiresAt.getTime() };
+      if (!coupon) return { status: "soldout" };
+
+      cookieStore.set(spinCookie(restaurantId), "1", cookieOptions(SPIN_COOLDOWN_SECONDS));
+      return { status: "won", itemId: item.id, code: coupon.code, label: item.label, expiresAt: expiresAt.getTime() };
     } catch (error) {
       // Aynı kod bu restoranda varsa yenisini dene
       const isDuplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
