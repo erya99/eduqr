@@ -68,6 +68,9 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
     }
   };
 
+  const available = categories.flatMap((c) => c.products).filter((p) => p.isAvailable);
+  const suggestionsFor = (product: Product) => available.filter((p) => product.crossSellIds.includes(p.id));
+
   const formatPrice = (price: number) => 
     new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 0 }).format(price);
 
@@ -156,6 +159,12 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
 
                   {/* Kalori, alerjen ve etiketler */}
                   <ProductBadges product={product} />
+
+                  {suggestionsFor(product).length > 0 && (
+                    <p className="font-sans text-[#d4af37]/90 text-sm leading-relaxed max-w-sm mx-auto mt-4">
+                      Bununla iyi gider: {suggestionsFor(product).map((p) => `${p.name} (${formatPrice(Number(p.price))})`).join(", ")}
+                    </p>
+                  )}
 
                   {/* Ayırıcı Nokta */}
                   <div className="w-1 h-1 bg-[#333] rounded-full mt-8 opacity-50 group-last:hidden"></div>

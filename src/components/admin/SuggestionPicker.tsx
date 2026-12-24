@@ -89,7 +89,7 @@ export default function SuggestionPicker({
   return (
     <div className="grid gap-2 pt-2">
       <Label htmlFor="suggestion-search" className="dark:text-gray-200">Yanında Önerilecek Ürünler</Label>
-      <p className="text-[10px] text-gray-500 dark:text-gray-400">
+      <p className="text-xs text-gray-500 dark:text-gray-400">
         Müşteri bu ürünü açınca altında gösterilir. Örn: pizzanın yanında ayran.
       </p>
 

@@ -26,7 +26,7 @@ export default function ProductAddButton({ categories, products = [] }: { catego
       </SheetTrigger>
       
       <SheetContent 
-        className="overflow-y-auto" 
+        className="w-full overflow-y-auto sm:max-w-md" 
         onInteractOutside={(e) => e.preventDefault()}
       >
         <SheetHeader>

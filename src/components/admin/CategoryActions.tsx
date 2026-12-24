@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { deleteCategory } from "@/actions/category-actions";
 import {
   Sheet,
@@ -12,22 +12,23 @@ import {
 } from "@/components/ui/sheet";
 import { useState } from "react";
 import CategoryForm from "./CategoryForm";
+import ConfirmDeleteButton from "./ConfirmDeleteButton";
 
 export default function CategoryActions({ category }: { category: any }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       {/* --- DÜZENLEME BUTONU (SHEET) --- */}
       <Sheet open={open} onOpenChange={setOpen} modal={false}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20">
-            <Pencil className="h-4 w-4" />
+          <Button variant="outline" className="h-10 px-3" aria-label={`${category.name} düzenle`}>
+            <Pencil className="mr-1.5 h-4 w-4 text-blue-600" /> Düzenle
           </Button>
         </SheetTrigger>
         
         <SheetContent 
-            className="overflow-y-auto"
+            className="w-full overflow-y-auto sm:max-w-md"
             onInteractOutside={(e) => e.preventDefault()}
         >
           <SheetHeader>
@@ -40,12 +41,19 @@ export default function CategoryActions({ category }: { category: any }) {
       </Sheet>
 
       {/* --- SİLME BUTONU --- */}
-      <form action={deleteCategory}>
-        <input type="hidden" name="id" value={category.id} />
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20">
-            <Trash2 className="h-4 w-4" />
-        </Button>
-      </form>
+      <ConfirmDeleteButton
+        name={category.name}
+        blockedReason={
+          category._count?.products > 0
+            ? `Bu kategoride ${category._count.products} ürün var. Önce Ürünler sayfasından bu ürünleri başka kategoriye taşıyın ya da silin.`
+            : undefined
+        }
+        onDelete={() => {
+          const formData = new FormData();
+          formData.set("id", category.id);
+          return deleteCategory(formData);
+        }}
+      />
     </div>
   );
 }

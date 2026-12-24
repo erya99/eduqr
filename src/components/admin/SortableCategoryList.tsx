@@ -69,7 +69,7 @@ export default function SortableCategoryList({ initialCategories }: SortableCate
                       {/* Sürükleme Tutacağı */}
                       <div 
                         {...provided.dragHandleProps}
-                        className="absolute top-2 left-2 z-10 p-1 bg-white/80 rounded-md cursor-grab active:cursor-grabbing hover:bg-white text-gray-500"
+                        className="absolute top-4 left-2 z-10 p-2 bg-white/80 rounded-md cursor-grab active:cursor-grabbing hover:bg-white text-gray-500"
                       >
                         <GripVertical size={20} />
                       </div>
@@ -81,14 +81,12 @@ export default function SortableCategoryList({ initialCategories }: SortableCate
                         </div>
                       )}
 
-                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-base font-medium pl-2">{category.name}</CardTitle>
-                        <CategoryActions category={category} />
+                      <CardHeader className="space-y-1 pb-3 pl-12">
+                        <CardTitle className="text-base font-medium">{category.name}</CardTitle>
+                        <p className="text-sm text-muted-foreground">{category._count.products} ürün</p>
                       </CardHeader>
-                      <CardContent>
-                        <div className="text-xs text-muted-foreground">
-                          {category._count.products} Ürün var
-                        </div>
+                      <CardContent className="pl-12">
+                        <CategoryActions category={category} />
                       </CardContent>
                     </Card>
                   </div>

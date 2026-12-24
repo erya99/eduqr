@@ -39,7 +39,7 @@ function OptionChip({ item, selected, onClick }: { item: AllergenInfo; selected:
   );
 }
 
-export default function ProductForm({ product, categories = [], products = [], onCreated }: { product?: any, categories?: any[], products?: any[], onCreated?: () => void }) {
+export default function ProductForm({ product, categories = [], products = [], onCreated, onUpdated }: { product?: any, categories?: any[], products?: any[], onCreated?: () => void, onUpdated?: () => void }) {
   const action = product ? updateProduct : createProduct;
   
   const [imageUrl, setImageUrl] = useState(product?.imageUrl || "");
@@ -60,6 +60,15 @@ export default function ProductForm({ product, categories = [], products = [], o
   const [allergensConfirmed, setAllergensConfirmed] = useState<boolean>(product?.allergensConfirmed ?? false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Boy adı yalnız birden fazla boy varsa ya da daha önce yazılmışsa sorulur
+  const [priceLabel, setPriceLabel] = useState<string>(product?.priceLabel ?? "");
+  const [hadPriceLabel] = useState(!!product?.priceLabel && product.priceLabel !== "Standart");
+  const showPriceLabel = variants.length > 0 || hadPriceLabel;
+
+  const [hasOptional] = useState(
+    !!product && (product.crossSellIds?.length > 0 || initialLabels.tags.length > 0 || product.isAvailable === false)
+  );
+
   const otherProducts = products.filter((p) => p.id !== product?.id);
   const [calories, setCalories] = useState<string>(product?.calories?.toString() ?? "");
   const [calorieSuggestion, setCalorieSuggestion] = useState<number | null>(null);
@@ -103,11 +112,12 @@ export default function ProductForm({ product, categories = [], products = [], o
             // formData inputlardan gelen verileri zaten içeriyor (name, price, priceLabel vb.)
             
             await action(formData);
-            toast.success(product ? "Ürün güncellendi" : "Ürün oluşturuldu");
-            if (!product) onCreated?.();
+            toast.success(product ? "Kaydedildi" : "Ürün menüye eklendi");
+            if (product) onUpdated?.();
+            else onCreated?.();
         } catch (error) {
             console.error("Form Hatası:", error);
-            toast.error("Bir hata oluştu.");
+            toast.error("Kaydedilemedi. İnternetinizi kontrol edip tekrar deneyin.");
         } finally {
             setIsSubmitting(false);
         }
@@ -129,34 +139,21 @@ export default function ProductForm({ product, categories = [], products = [], o
         />
       </div>
 
-      {/* --- FİYAT VE PORSİYON ADI (GÜNCELLENEN KISIM) --- */}
-      <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="price" className="dark:text-gray-200">Varsayılan Fiyat (₺)</Label>
-            <Input 
-              id="price" 
-              name="price" 
-              type="number" 
-              step="0.01" 
-              defaultValue={product ? Number(product.price) : ""}
-              placeholder="0.00" 
-              required 
-              className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="priceLabel" className="dark:text-gray-200">Porsiyon Adı</Label>
-            <Input
-              id="priceLabel"
-              name="priceLabel"
-              type="text"
-              placeholder="Örn: Çeyrek Ekmek"
-              defaultValue={product?.priceLabel || ""}
-              className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
-            />
-            <p className="text-[10px] text-gray-500 dark:text-gray-400">Boş bırakılırsa "Standart" yazar.</p>
-          </div>
+      {/* --- FİYAT --- */}
+      <div className="grid gap-2">
+        <Label htmlFor="price" className="dark:text-gray-200">Fiyat (₺)</Label>
+        <Input
+          id="price"
+          name="price"
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          min="0"
+          defaultValue={product ? Number(product.price) : ""}
+          placeholder="Örn: 150"
+          required
+          className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
+        />
       </div>
 
       {/* --- KATEGORİ --- */}
@@ -180,57 +177,87 @@ export default function ProductForm({ product, categories = [], products = [], o
         </Select>
       </div>
 
-      {/* --- ÜRÜN DURUMU --- */}
-      <div className="grid gap-2">
-        <Label className="dark:text-gray-200">Ürün Durumu</Label>
-        
-        {/* State'i hidden input ile forma gömüyoruz */}
-        <input type="hidden" name="isAvailable" value={isAvailable} />
-        
-        <Select 
-            value={isAvailable} 
-            onValueChange={setIsAvailable}
-        >
-          <SelectTrigger className="dark:bg-gray-900 dark:border-gray-700 dark:text-white">
-            <SelectValue placeholder="Durum seçin" />
-          </SelectTrigger>
-          <SelectContent className="dark:bg-gray-900 dark:border-gray-700">
-            <SelectItem value="true" className="dark:text-white dark:focus:bg-gray-800">Aktif (Satışta)</SelectItem>
-            <SelectItem value="false" className="dark:text-white dark:focus:bg-gray-800">Pasif (Menüde Gizli)</SelectItem>
-          </SelectContent>
-        </Select>
+      {/* --- VARYASYONLAR --- */}
+      <div className="border p-4 rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-gray-700 space-y-3 mt-2">
+        <div className="flex items-center justify-between gap-3">
+            <div>
+              <Label className="font-semibold dark:text-gray-200">Başka boyu var mı?</Label>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Örn: 1.5 porsiyon, büyük boy. Yoksa boş bırakın.</p>
+            </div>
+            <Button type="button" variant="outline" onClick={addVariant} className="shrink-0 dark:bg-gray-800 dark:text-white dark:border-gray-600">
+                <Plus className="w-4 h-4 mr-1" /> Boy ekle
+            </Button>
+        </div>
+        {/* Tek boy varsa ad sorulmaz */}
+        {showPriceLabel ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor="priceLabel" className="text-sm dark:text-gray-200">Yukarıdaki fiyat hangi boyun?</Label>
+            <Input
+              id="priceLabel"
+              name="priceLabel"
+              value={priceLabel}
+              onChange={(e) => setPriceLabel(e.target.value)}
+              placeholder="Örn: 1 porsiyon"
+              className="dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+            />
+          </div>
+        ) : (
+          <input type="hidden" name="priceLabel" value={priceLabel} />
+        )}
+        {variants.map((variant, index) => (
+            <div key={index} className="flex gap-2 items-end">
+                <Input 
+                    aria-label="Boy adı"
+                    placeholder="Örn: 1.5 porsiyon" 
+                    value={variant.name} 
+                    onChange={(e) => updateVariant(index, "name", e.target.value)}
+                    required
+                    className="flex-1 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                />
+                <Input 
+                    type="number" 
+                    placeholder="Fiyat" 
+                    value={variant.price} 
+                    onChange={(e) => updateVariant(index, "price", e.target.value)}
+                    required
+                    className="w-24 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                />
+                <Button type="button" variant="ghost" size="icon" aria-label="Boyu sil" onClick={() => removeVariant(index)} className="text-red-500">
+                    <Trash2 className="w-4 h-4" />
+                </Button>
+            </div>
+        ))}
       </div>
 
-      {/* --- KALORİ --- */}
+      {/* --- RESİM --- */}
       <div className="grid gap-2">
-        <Label htmlFor="calories" className="dark:text-gray-200">Kalori (kcal)</Label>
-        <div className="flex gap-2">
-          <Input
-            id="calories"
-            name="calories"
-            type="number"
-            min="0"
-            placeholder="Örn: 450"
-            value={calories}
-            onChange={(e) => setCalories(e.target.value)}
-            className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
-          />
-          {calorieSuggestion && calories === "" && (
-            <button
-              type="button"
-              onClick={() => setCalories(calorieSuggestion.toString())}
-              className="shrink-0 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm font-medium hover:bg-blue-100 transition-colors dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-300"
-            >
-              🔥 {calorieSuggestion} kcal?
-            </button>
-          )}
+        <Label className="dark:text-gray-200">Fotoğraf</Label>
+        <div className="flex items-center gap-4">
+            {imageUrl ? (
+                <>
+                    <div className="relative w-24 h-24 rounded-md overflow-hidden border border-gray-200 dark:border-gray-700">
+                        <Image src={imageUrl} alt="Ürün" fill className="object-cover" />
+                    </div>
+                    <Button type="button" variant="outline" onClick={() => setImageUrl("")}>
+                        <X className="w-4 h-4 mr-1" /> Fotoğrafı kaldır
+                    </Button>
+                </>
+            ) : (
+                <UploadWidget uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET} onSuccess={handleUpload}>
+                    {({ open }) => (
+                        <Button type="button" variant="secondary" onClick={() => open()} className="dark:bg-gray-800 dark:text-white">
+                          <Upload className="w-4 h-4 mr-2" /> Fotoğraf ekle
+                        </Button>
+                    )}
+                </UploadWidget>
+            )}
         </div>
-        <p className="text-[10px] text-gray-500 dark:text-gray-400">Boş bırakılırsa menüde gösterilmez.</p>
       </div>
 
       {/* --- İÇERİK --- */}
       <div className="grid gap-2">
         <Label htmlFor="content" className="dark:text-gray-200">İçerik</Label>
+        <p className="text-xs text-gray-500 dark:text-gray-400">İçinde ne varsa virgülle ayırıp yazın.</p>
         {/* Onaylanmayan eski açıklama olduğu gibi kalır; içerik silinirse menüde geri görünmemesi için o da silinir */}
         <input type="hidden" name="ingredients" value={contentConfirmed ? content : ""} />
         <input
@@ -262,6 +289,7 @@ export default function ProductForm({ product, categories = [], products = [], o
       {/* --- ALERJENLER --- */}
       <div className="grid gap-2 pt-2">
         <Label className="dark:text-gray-200">Alerjenler</Label>
+        <p className="text-xs text-gray-500 dark:text-gray-400">Üründe hangileri varsa dokunup seçin. Hiçbiri yoksa seçmeyin.</p>
         {selectedAllergens.includes(LEGACY_SEA.id) && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
             <span>Bu üründe eski &quot;Deniz Ürünü&quot; seçimi var. Aşağıdan balık, kabuklu veya yumuşakça seçip eskisini kaldırın.</span>
@@ -285,12 +313,12 @@ export default function ProductForm({ product, categories = [], products = [], o
             type="checkbox"
             checked={allergensConfirmed}
             onChange={(e) => setAllergensConfirmed(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-blue-600 shrink-0"
+            className="mt-0.5 h-5 w-5 accent-blue-600 shrink-0"
           />
           <span>
-            14 alerjeni kontrol ettim, bilgiler doğru.
-            <span className="block text-[10px] text-gray-500 dark:text-gray-400">
-              Onaylanmayan ürünler, menü asistanında &quot;glutensiz&quot; gibi aramalarda gösterilmez.
+            Listeye baktım, seçtiklerim doğru.
+            <span className="block text-xs text-gray-500 dark:text-gray-400">
+              İşaretlemezseniz bu ürün, &quot;glutensiz&quot; arayan müşteriye gösterilmez.
             </span>
           </span>
         </label>
@@ -298,9 +326,54 @@ export default function ProductForm({ product, categories = [], products = [], o
         <input type="hidden" name="allergensConfirmed" value={String(allergensConfirmed)} />
       </div>
 
+      {/* --- KALORİ --- */}
+      <div className="grid gap-2">
+        <Label htmlFor="calories" className="dark:text-gray-200">Kalori (kcal)</Label>
+        <div className="flex gap-2">
+          <Input
+            id="calories"
+            name="calories"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            placeholder="Örn: 450"
+            value={calories}
+            onChange={(e) => setCalories(e.target.value)}
+            className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
+          />
+          {calorieSuggestion && calories === "" && (
+            <button
+              type="button"
+              onClick={() => setCalories(calorieSuggestion.toString())}
+              className="shrink-0 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm font-medium hover:bg-blue-100 transition-colors dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-300"
+            >
+              {calorieSuggestion} yaz
+            </button>
+          )}
+        </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400">Bilmiyorsanız boş bırakın, menüde görünmez.</p>
+      </div>
+
+      {/* --- İSTEĞE BAĞLI --- */}
+      <details open={hasOptional} className="rounded-lg border border-border p-4">
+        <summary className="cursor-pointer text-sm font-medium dark:text-gray-200">
+          Daha fazlası (zorunlu değil)
+          <span className="mt-1 block text-xs font-normal text-gray-500 dark:text-gray-400">
+            Yanında ne önerilsin, acı mı, vegan mı, menüde gizli mi
+          </span>
+        </summary>
+        <div className="mt-2 grid gap-4">
+      {/* --- YANINDA ÖNERİLECEKLER (cross-sell) --- */}
+      <SuggestionPicker
+        products={otherProducts}
+        categories={categories}
+        ownCategoryId={product?.categoryId}
+        initialIds={product?.crossSellIds}
+      />
+
       {/* --- ETİKETLER --- */}
       <div className="grid gap-2 pt-2">
-        <Label className="dark:text-gray-200">Etiketler</Label>
+        <Label className="dark:text-gray-200">Özelliği</Label>
         <div className="flex flex-wrap gap-2">
           {PRODUCT_TAGS.map((item) => (
             <OptionChip
@@ -314,76 +387,37 @@ export default function ProductForm({ product, categories = [], products = [], o
         <input type="hidden" name="tags" value={JSON.stringify(selectedTags)} />
       </div>
 
-      {/* --- YANINDA ÖNERİLECEKLER (cross-sell) --- */}
-      <SuggestionPicker
-        products={otherProducts}
-        categories={categories}
-        ownCategoryId={product?.categoryId}
-        initialIds={product?.crossSellIds}
-      />
-
-      {/* --- VARYASYONLAR --- */}
-      <div className="border p-4 rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-gray-700 space-y-3 mt-2">
-        <div className="flex justify-between items-center">
-            <Label className="font-semibold dark:text-gray-200">Diğer Seçenekler (Opsiyonel)</Label>
-            <Button type="button" size="sm" variant="outline" onClick={addVariant} className="dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                <Plus className="w-4 h-4 mr-1" /> Ekle
-            </Button>
-        </div>
-        {variants.length === 0 && (
-            <p className="text-xs text-gray-500 italic">Ekstra porsiyon veya seçenek eklemek için 'Ekle' butonuna basın.</p>
-        )}
-        {variants.map((variant, index) => (
-            <div key={index} className="flex gap-2 items-end">
-                <Input 
-                    placeholder="Örn: 1.5 Porsiyon / Yarım Ekmek" 
-                    value={variant.name} 
-                    onChange={(e) => updateVariant(index, "name", e.target.value)}
-                    required
-                    className="flex-1 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
-                />
-                <Input 
-                    type="number" 
-                    placeholder="Fiyat" 
-                    value={variant.price} 
-                    onChange={(e) => updateVariant(index, "price", e.target.value)}
-                    required
-                    className="w-24 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
-                />
-                <Button type="button" variant="ghost" size="icon" onClick={() => removeVariant(index)} className="text-red-500">
-                    <Trash2 className="w-4 h-4" />
-                </Button>
-            </div>
-        ))}
-      </div>
-
-      {/* --- RESİM --- */}
+      {/* --- ÜRÜN DURUMU --- */}
       <div className="grid gap-2">
-        <Label className="dark:text-gray-200">Ürün Resmi</Label>
-        <div className="flex items-center gap-4">
-            {imageUrl ? (
-                <div className="relative w-24 h-24 rounded-md overflow-hidden border border-gray-200 dark:border-gray-700 group">
-                    <Image src={imageUrl} alt="Ürün" fill className="object-cover" />
-                    <button type="button" onClick={() => setImageUrl("")} className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white">
-                        <X size={20} />
-                    </button>
-                </div>
-            ) : (
-                <UploadWidget uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET} onSuccess={handleUpload}>
-                    {({ open }) => (
-                        <Button type="button" variant="secondary" onClick={() => open()} className="dark:bg-gray-800 dark:text-white">
-                          <Upload className="w-4 h-4 mr-2" /> Resim Yükle
-                        </Button>
-                    )}
-                </UploadWidget>
-            )}
-        </div>
+        <Label className="dark:text-gray-200">Menüde görünsün mü?</Label>
+        
+        {/* State'i hidden input ile forma gömüyoruz */}
+        <input type="hidden" name="isAvailable" value={isAvailable} />
+        
+        <Select 
+            value={isAvailable} 
+            onValueChange={setIsAvailable}
+        >
+          <SelectTrigger className="dark:bg-gray-900 dark:border-gray-700 dark:text-white">
+            <SelectValue placeholder="Durum seçin" />
+          </SelectTrigger>
+          <SelectContent className="dark:bg-gray-900 dark:border-gray-700">
+            <SelectItem value="true" className="dark:text-white dark:focus:bg-gray-800">Evet, görünsün</SelectItem>
+            <SelectItem value="false" className="dark:text-white dark:focus:bg-gray-800">Hayır, gizle</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      <Button type="submit" disabled={isSubmitting} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+        </div>
+      </details>
+
+      {/* Form uzun: kaydet düğmesi hep görünür */}
+      <div className="sticky -bottom-6 -mx-6 -mb-10 border-t border-border bg-background px-6 py-4">
+      <Button type="submit" disabled={isSubmitting} className="h-12 w-full bg-blue-600 text-base hover:bg-blue-700 text-white">
         {isSubmitting ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
-        {product ? "Güncellemeyi Kaydet" : "Ürünü Oluştur"}
+        {product ? "Kaydet" : "Ürünü ekle"}
       </Button>
+      </div>
     </form>
   );
 }

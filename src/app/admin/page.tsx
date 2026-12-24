@@ -91,7 +91,7 @@ export default async function AdminDashboard() {
         <Card className="border-l-4 border-l-blue-500 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">
-              Toplam Görüntülenme
+              Menünüze kaç kez bakıldı
             </CardTitle>
             <Eye className="h-4 w-4 text-blue-500" />
           </CardHeader>
@@ -101,7 +101,7 @@ export default async function AdminDashboard() {
             </div>
             <p className="text-xs text-muted-foreground flex items-center mt-1">
               <TrendingUp className="w-3 h-3 mr-1 text-green-500"/>
-              Menü ziyaret sayısı
+              İlk günden bugüne
             </p>
           </CardContent>
         </Card>
@@ -113,7 +113,7 @@ export default async function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{productCount}</div>
-            <p className="text-xs text-muted-foreground">Aktif ürün sayısı</p>
+            <p className="text-xs text-muted-foreground">Menünüzdeki ürünler</p>
           </CardContent>
         </Card>
 
@@ -124,7 +124,7 @@ export default async function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{categoryCount}</div>
-            <p className="text-xs text-muted-foreground">Aktif kategori sayısı</p>
+            <p className="text-xs text-muted-foreground">Menünüzdeki bölümler</p>
           </CardContent>
         </Card>
 

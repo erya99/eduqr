@@ -11,9 +11,10 @@ interface NewGenMenuProps {
   restaurant: any;
   categories: any[];
   wheelItems: any[];
+  allProducts: any[];
 }
 
-export default function NewGenMenu({ restaurant, categories, wheelItems }: NewGenMenuProps) {
+export default function NewGenMenu({ restaurant, categories, wheelItems, allProducts }: NewGenMenuProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showWheel, setShowWheel] = useState(false);
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id);
@@ -227,7 +228,7 @@ export default function NewGenMenu({ restaurant, categories, wheelItems }: NewGe
                         <div className="grid grid-cols-1 gap-4">
                             {cat.products.map((product: any) => (
                                 <div key={product.id} className="bg-white dark:bg-[#121212] rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800">
-                                     <ProductCard {...product} price={Number(product.price)} />
+                                     <ProductCard {...product} price={Number(product.price)} allProducts={allProducts} />
                                 </div>
                             ))}
                         </div>

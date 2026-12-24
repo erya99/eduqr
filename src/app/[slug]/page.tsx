@@ -7,6 +7,7 @@ import { Instagram, Facebook, Twitter, Globe, ArrowLeft, ShoppingBag } from "luc
 import ProductCard from "@/components/menu/ProductCard";
 import ViewTracker from "@/components/menu/ViewTracker";
 import SpinWheel from "@/components/menu/SpinWheel";
+import ThemeOnBody from "@/components/menu/ThemeOnBody";
 import ModernMenu from "@/components/menu/ModernMenu";
 import NewGenMenu from "@/components/menu/NewGenMenu"; // 👈 YENİ: Import edildi
 import FeedbackButton from "@/components/menu/FeedbackButton";
@@ -93,6 +94,8 @@ export default async function MenuPage({ params, searchParams }: Props) {
       className="min-h-screen relative text-gray-900 dark:text-gray-100 transition-colors duration-300 pb-24 overflow-x-hidden"
     >
       
+      <ThemeOnBody theme={restaurant.colorPalette || "blue"} />
+
       {isPdfMode && (
         <PdfDownloader elementId="menu-container" filename={`${restaurant.slug}-menu`} />
       )}
@@ -150,6 +153,7 @@ export default async function MenuPage({ params, searchParams }: Props) {
                     restaurant={restaurant} 
                     categories={restaurant.categories} 
                     wheelItems={wheelItems}
+                    allProducts={allProducts}
                 />
             ) : isModernDesign ? (
                 // 2. MODERN MENÜ

@@ -55,9 +55,10 @@ export default function CategoryForm({ category, onClose }: { category: any, onC
                     <button 
                         type="button"
                         onClick={() => setImageUrl("")}
-                        className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white"
+                        aria-label="Görseli kaldır"
+                        className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white"
                     >
-                        <X size={32} />
+                        <X size={20} />
                     </button>
                 </div>
             ) : (
@@ -88,7 +89,7 @@ export default function CategoryForm({ category, onClose }: { category: any, onC
 
       <Button type="submit" disabled={isSubmitting} className="w-full bg-blue-600 hover:bg-blue-700 text-white mt-2">
         {isSubmitting ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
-        Güncellemeyi Kaydet
+        Kaydet
       </Button>
     </form>
   );

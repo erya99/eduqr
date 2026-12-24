@@ -46,7 +46,6 @@ export default function QRCodeCard({ slug }: { slug: string }) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">Menü QR Kodu</CardTitle>
-        <Download className="h-4 w-4 text-muted-foreground cursor-pointer hover:text-black" onClick={downloadQRCode}/>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center pt-6 space-y-4">
         
@@ -68,11 +67,11 @@ export default function QRCodeCard({ slug }: { slug: string }) {
           <p className="text-xs text-muted-foreground mb-2">
             Bu kodu indirip masalara yapıştırabilirsiniz.
           </p>
-          <p className="text-[10px] text-gray-400 break-all px-4">
+          <p className="text-xs text-gray-500 break-all px-4 mb-3">
             {menuUrl}
           </p>
-          <Button variant="outline" size="sm" onClick={downloadQRCode}>
-            <Download className="mr-2 h-4 w-4" /> PNG İndir
+          <Button variant="outline" onClick={downloadQRCode}>
+            <Download className="mr-2 h-4 w-4" /> QR kodu indir
           </Button>
         </div>
       </CardContent>

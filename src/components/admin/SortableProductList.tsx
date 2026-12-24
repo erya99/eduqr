@@ -104,6 +104,23 @@ export default function SortableProductList({ products: initialProducts, categor
     }
   };
 
+  const availabilitySwitch = (product: SortableProductListProps["products"][number]) => (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={product.isAvailable}
+      aria-label={`${product.name} menüde göster`}
+      disabled={pendingId === product.id}
+      onClick={() => toggleAvailability(product)}
+      className="flex items-center gap-2 py-1 text-sm font-semibold disabled:opacity-60"
+    >
+      <span className={`relative h-5 w-9 rounded-full transition-colors ${product.isAvailable ? "bg-green-500" : "bg-gray-300 dark:bg-gray-600"}`}>
+        <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${product.isAvailable ? "translate-x-4" : ""}`} />
+      </span>
+      {product.isAvailable ? "Görünüyor" : "Gizli"}
+    </button>
+  );
+
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -134,9 +151,9 @@ export default function SortableProductList({ products: initialProducts, categor
           aria-label="Durum filtresi"
           className={FILTER_CLASS}
         >
-          <option value="all">Tüm durumlar</option>
-          <option value="active">Aktif</option>
-          <option value="passive">Pasif</option>
+          <option value="all">Hepsi</option>
+          <option value="active">Menüde görünenler</option>
+          <option value="passive">Gizli olanlar</option>
           <option value="missing">Bilgisi eksik ({missingCount})</option>
         </select>
       </div>
@@ -181,13 +198,13 @@ export default function SortableProductList({ products: initialProducts, categor
                   className="h-4 w-4 accent-blue-600 align-middle"
                 />
               </TableHead>
-              <TableHead className="w-[50px]"></TableHead>
+              <TableHead className="w-8 px-0"></TableHead>
               <TableHead>Ürün Adı</TableHead>
               <TableHead className="hidden md:table-cell">Kategori</TableHead>
               <TableHead>Fiyat</TableHead>
-              <TableHead className="hidden md:table-cell">Varyasyon</TableHead>
-              <TableHead>Durum</TableHead>
-              <TableHead className="text-right">İşlemler</TableHead>
+              <TableHead className="hidden md:table-cell">Boylar</TableHead>
+              <TableHead className="hidden sm:table-cell">Menüde</TableHead>
+              <TableHead className="hidden lg:table-cell"><span className="sr-only">İşlemler</span></TableHead>
             </TableRow>
           </TableHeader>
           
@@ -221,7 +238,7 @@ export default function SortableProductList({ products: initialProducts, categor
                             className="h-4 w-4 accent-blue-600 align-middle"
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="px-0">
                           <div 
                             {...provided.dragHandleProps} 
                             className={`p-2 rounded w-fit ${isFiltering ? "opacity-30 cursor-not-allowed" : "cursor-grab active:cursor-grabbing hover:bg-gray-100 dark:hover:bg-gray-700"}`}
@@ -237,37 +254,29 @@ export default function SortableProductList({ products: initialProducts, categor
                               Eksik: {missing.join(", ")}
                             </span>
                           )}
+                          {/* Dar ekranda düğmeler sağda kesilmesin diye adın altında durur */}
+                          <div className="mt-2 space-y-2 lg:hidden">
+                            <div className="sm:hidden">{availabilitySwitch(product)}</div>
+                            <ProductActions product={product} categories={categories} products={allProducts} />
+                          </div>
                         </TableCell>
                         <TableCell className="hidden md:table-cell">{product.category.name}</TableCell>
                         <TableCell className="whitespace-nowrap">{product.price} ₺</TableCell>
                         <TableCell className="hidden md:table-cell">
                             {product.variants.length > 0 ? (
                                 <Badge variant="secondary" className="text-xs">
-                                    {product.variants.length} Seçenek
+                                    {product.variants.length + 1} boy
                                 </Badge>
                             ) : (
                                 <span className="text-xs text-gray-400">-</span>
                             )}
                         </TableCell>
                         
-                        <TableCell>
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={product.isAvailable}
-                            aria-label={`${product.name} menüde göster`}
-                            disabled={pendingId === product.id}
-                            onClick={() => toggleAvailability(product)}
-                            className="flex items-center gap-2 text-xs font-semibold disabled:opacity-60"
-                          >
-                            <span className={`relative h-5 w-9 rounded-full transition-colors ${product.isAvailable ? "bg-green-500" : "bg-gray-300 dark:bg-gray-600"}`}>
-                              <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${product.isAvailable ? "translate-x-4" : ""}`} />
-                            </span>
-                            {product.isAvailable ? "Aktif" : "Pasif"}
-                          </button>
+                        <TableCell className="hidden sm:table-cell">
+                          {availabilitySwitch(product)}
                         </TableCell>
 
-                        <TableCell className="text-right">
+                        <TableCell className="hidden text-right lg:table-cell">
                           <ProductActions product={product} categories={categories} products={allProducts} />
                         </TableCell>
                       </TableRow>
