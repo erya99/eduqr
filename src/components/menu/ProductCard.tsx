@@ -13,7 +13,7 @@ export default function ProductCard({ allProducts = [], ...product }: ProductCar
   const { name, description, price, imageUrl, variants = [], ingredients, allergens = [], tags = [], calories } = product;
   const [open, setOpen] = useState(false);
   const labels = splitLabels({ allergens, tags });
-  const hasBadges = calories != null || labels.allergens.length > 0 || labels.tags.length > 0;
+  const hasBadges = calories != null || labels.allergens.length > 0 || labels.tags.length > 0 || labels.notices.length > 0;
   const hasVariants = variants && variants.length > 0;
 
   const fmt = (p: number) =>
@@ -64,6 +64,14 @@ export default function ProductCard({ allProducts = [], ...product }: ProductCar
                     🔥 {calories} kcal
                   </span>
                 )}
+                {labels.notices.map((info) => (
+                  <span
+                    key={info.id}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-xs font-medium text-red-700 dark:bg-red-900/20 dark:border-red-800 dark:text-red-300"
+                  >
+                    {info.icon} {info.label}
+                  </span>
+                ))}
                 {labels.allergens.map((info) => (
                   <span
                     key={info.id}

@@ -33,12 +33,20 @@ export const PRODUCT_TAGS: AllergenInfo[] = [
   { id: "vegan", label: "Vegan", icon: "🌱" },
 ];
 
+// Alerjen değil ama üründe varsa yazılması zorunlu (Bakanlık kılavuzu, madde 41.5).
+// Veritabanında "tags" içinde saklanır.
+export const NOTICES: AllergenInfo[] = [
+  { id: "alcohol", label: "Alkol içerir", icon: "🍷" },
+  { id: "pork", label: "Domuz ürünü içerir", icon: "🐖" },
+];
+
 // Eski sürümdeki "Deniz Ürünü" balık, kabuklu ve yumuşakçayı ayırmıyordu.
 // Hangisi olduğu bilinemediği için menüde gösterilmeye devam eder, formda yeniden seçtirilir.
 export const LEGACY_SEA: AllergenInfo = { id: "sea", label: "Deniz Ürünü", icon: "🐟" };
 
 const ALLERGEN_BY_ID = new Map([...ALLERGENS, LEGACY_SEA].map((a) => [a.id, a]));
 const TAG_BY_ID = new Map(PRODUCT_TAGS.map((t) => [t.id, t]));
+const NOTICE_BY_ID = new Map(NOTICES.map((n) => [n.id, n]));
 
 type Labelled = { allergens?: string[] | null; tags?: string[] | null };
 
@@ -47,7 +55,7 @@ export function splitLabels({ allergens, tags }: Labelled) {
   const all = [...(allergens ?? []), ...(tags ?? [])];
   const pick = (map: Map<string, AllergenInfo>) =>
     [...new Set(all)].flatMap((id) => map.get(id) ?? []);
-  return { allergens: pick(ALLERGEN_BY_ID), tags: pick(TAG_BY_ID) };
+  return { allergens: pick(ALLERGEN_BY_ID), tags: pick(TAG_BY_ID), notices: pick(NOTICE_BY_ID) };
 }
 
 type Disclosable = {

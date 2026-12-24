@@ -20,7 +20,7 @@ function readDisclosure(formData: FormData) {
   return {
     ingredients: (formData.get("ingredients") as string | null)?.trim() || null,
     allergens: labels.allergens.map((a) => a.id),
-    tags: labels.tags.map((t) => t.id),
+    tags: [...labels.tags, ...labels.notices].map((t) => t.id),
     allergensConfirmed: formData.get("allergensConfirmed") === "true",
     calories: Number.isNaN(calories) ? null : calories,
   };

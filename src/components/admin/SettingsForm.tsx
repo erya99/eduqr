@@ -173,14 +173,14 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Klasik</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Görsel ağırlıklı kartlar.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Fotoğraflı kartlar.</p>
             </div>
             {formData.template === 'classic' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />
             )}
           </div>
 
-          {/* Modern (Görselsiz) Tasarım Seçeneği */}
+          {/* Sade (fotoğrafsız) tasarım; kayıtlı değeri "modern" */}
           <div 
             onClick={() => setFormData({ ...formData, template: 'modern' })}
             className={`
@@ -198,8 +198,8 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
               <List size={24} />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 dark:text-white">Modern</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Sade liste görünümü.</p>
+              <h3 className="font-semibold text-gray-900 dark:text-white">Sade (fotoğrafsız)</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Koyu zeminde yazılı liste.</p>
             </div>
             {formData.template === 'modern' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />
@@ -225,7 +225,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Yeni Nesil</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Önce karşılama ekranı açılır.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Fotoğraflı. Önce karşılama ekranı açılır.</p>
             </div>
             {formData.template === 'new-gen' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />

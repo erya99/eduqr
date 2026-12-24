@@ -54,7 +54,7 @@ export default function ProductDetail({ product, allProducts = [], open, onOpenC
   } = product;
   const crossSellProducts = allProducts.filter((p) => crossSellIds.includes(p.id));
   const labels = splitLabels({ allergens, tags });
-  const hasBadges = calories != null || labels.allergens.length > 0 || labels.tags.length > 0;
+  const hasBadges = calories != null || labels.allergens.length > 0 || labels.tags.length > 0 || labels.notices.length > 0;
   const hasVariants = variants.length > 0;
 
   return (
@@ -81,6 +81,14 @@ export default function ProductDetail({ product, allProducts = [], open, onOpenC
                     🔥 {calories} kcal
                   </span>
                 )}
+                {labels.notices.map((info) => (
+                  <span
+                    key={info.id}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-sm font-medium text-red-700 dark:bg-red-900/20 dark:border-red-800 dark:text-red-300"
+                  >
+                    {info.icon} {info.label}
+                  </span>
+                ))}
                 {labels.tags.map((info) => (
                   <span
                     key={info.id}

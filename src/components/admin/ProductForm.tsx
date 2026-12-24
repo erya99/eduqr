@@ -19,7 +19,7 @@ import SuggestionPicker from "@/components/admin/SuggestionPicker";
 import Image from "next/image";
 import { toast } from "sonner";
 import { findCalories } from "@/lib/calories-db";
-import { ALLERGENS, LEGACY_SEA, PRODUCT_TAGS, splitLabels, type AllergenInfo } from "@/lib/allergens";
+import { ALLERGENS, LEGACY_SEA, NOTICES, PRODUCT_TAGS, splitLabels, type AllergenInfo } from "@/lib/allergens";
 
 function OptionChip({ item, selected, onClick }: { item: AllergenInfo; selected: boolean; onClick: () => void }) {
   return (
@@ -56,7 +56,9 @@ export default function ProductForm({ product, categories = [], products = [], o
   // --- Alerjen ve etiketler için State ---
   const initialLabels = splitLabels(product ?? {});
   const [selectedAllergens, setSelectedAllergens] = useState<string[]>(initialLabels.allergens.map((a) => a.id));
-  const [selectedTags, setSelectedTags] = useState<string[]>(initialLabels.tags.map((t) => t.id));
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    [...initialLabels.tags, ...initialLabels.notices].map((t) => t.id)
+  );
   // Eski açıklama yazısı, işletme onaylamadan "içindekiler" beyanı sayılmaz
   const [content, setContent] = useState<string>(product?.ingredients || product?.description || "");
   const [contentConfirmed, setContentConfirmed] = useState<boolean>(!!product?.ingredients || !product?.description);
@@ -327,6 +329,24 @@ export default function ProductForm({ product, categories = [], products = [], o
         </label>
         <input type="hidden" name="allergens" value={JSON.stringify(selectedAllergens)} />
         <input type="hidden" name="allergensConfirmed" value={String(allergensConfirmed)} />
+      </div>
+
+      {/* --- ALKOL VE DOMUZ --- */}
+      <div className="grid gap-2">
+        <Label className="dark:text-gray-200">Alkol veya domuz ürünü</Label>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Sosunda az miktarda olsa bile seçin, menüde yazması zorunlu. Yoksa seçmeyin.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {NOTICES.map((item) => (
+            <OptionChip
+              key={item.id}
+              item={item}
+              selected={selectedTags.includes(item.id)}
+              onClick={() => toggleTag(item.id)}
+            />
+          ))}
+        </div>
       </div>
 
       {/* --- KALORİ --- */}

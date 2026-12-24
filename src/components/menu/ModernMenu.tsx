@@ -10,27 +10,29 @@ interface ModernMenuProps {
   categories: (Category & { products: (Product & { variants: ProductVariant[] })[] })[];
 }
 
-function ProductBadges({ product }: { product: Product }) {
-  const { allergens, tags } = splitLabels(product);
-  const badges = [
-    ...(product.calories != null ? [{ id: "calories", icon: "🔥", label: `${product.calories} kcal` }] : []),
-    ...allergens,
-    ...tags,
+// Üründe varsa yazılması zorunlu bilgi: "Alkol ve domuz ürünü içerir"
+function noticeText(notices: { id: string }[]) {
+  const names = [
+    ...(notices.some((n) => n.id === "alcohol") ? ["alkol"] : []),
+    ...(notices.some((n) => n.id === "pork") ? ["domuz ürünü"] : []),
+  ].join(" ve ");
+  return names && `${names[0].toLocaleUpperCase("tr")}${names.slice(1)} içerir`;
+}
+
+function ProductInfo({ product }: { product: Product }) {
+  const { allergens, tags, notices } = splitLabels(product);
+  const notice = noticeText(notices);
+  const details = [
+    ...(allergens.length > 0 ? [`Alerjen: ${allergens.map((a) => a.label).join(", ")}`] : []),
+    ...(product.calories != null ? [`${product.calories} kcal`] : []),
+    ...tags.map((t) => t.label),
   ];
-  if (badges.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap justify-center gap-2 mt-2">
-      {badges.map((badge) => (
-        <span
-          key={badge.id}
-          className="inline-flex items-center gap-1 px-3 py-1 border border-[#d4af37]/20 rounded-full text-[11px] text-[#ccc] font-sans font-medium tracking-wide bg-[#d4af37]/5"
-        >
-          <span className="text-base leading-none opacity-80">{badge.icon}</span>
-          <span>{badge.label}</span>
-        </span>
-      ))}
-    </div>
+    <>
+      {notice && <p className="mt-1.5 text-sm font-semibold text-[#ff9b8a]">{notice}</p>}
+      {details.length > 0 && <p className="mt-1.5 text-sm text-[#b5b5b5]">{details.join(" · ")}</p>}
+    </>
   );
 }
 
@@ -109,7 +111,7 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
               className={`whitespace-nowrap font-serif text-lg tracking-wide transition-colors duration-300 ${
                 activeCategory === cat.id 
                   ? "text-[#d4af37] border-b border-[#d4af37]" 
-                  : "text-[#888] hover:text-[#bbb]"
+                  : "text-[#b5b5b5] hover:text-white"
               }`}
             >
               {cat.name}
@@ -119,12 +121,12 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
       </div>
 
       {/* --- MENÜ İÇERİĞİ --- */}
-      <div className="max-w-2xl mx-auto px-6 py-12 relative z-10">
+      <div className="max-w-2xl mx-auto px-5 py-8 relative z-10">
         {categories.map((category) => (
-          <section key={category.id} id={`category-${category.id}`} className="mb-20 scroll-mt-32">
+          <section key={category.id} id={`category-${category.id}`} className="mb-12 scroll-mt-32">
             
             {/* Kategori Başlığı */}
-            <div className="flex items-center justify-center mb-12 gap-4">
+            <div className="flex items-center justify-center mb-6 gap-4">
               <span className="h-[1px] w-8 md:w-16 bg-[#d4af37]/40"></span>
               <h2 className="font-serif text-3xl text-[#d4af37] tracking-wide italic text-center">
                 {category.name}
@@ -132,58 +134,52 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
               <span className="h-[1px] w-8 md:w-16 bg-[#d4af37]/40"></span>
             </div>
 
-            {/* Ürün Listesi */}
-            <div className="grid gap-y-12">
-              {category.products.filter(p => p.isAvailable).map((product) => (
-                <div key={product.id} className="group flex flex-col items-center text-center">
-                  
-                  {/* Ürün Adı */}
-                  <h3 className="font-serif text-xl md:text-2xl text-white tracking-wide mb-2 group-hover:text-[#d4af37] transition-colors duration-300">
-                    {product.name}
-                  </h3>
+            {/* Ürün Listesi: ad solda, fiyat sağda */}
+            <div className="divide-y divide-[#262626]">
+              {category.products.filter(p => p.isAvailable).map((product) => {
+                const suggestions = suggestionsFor(product);
+                // Porsiyonlu üründe fiyatlar adın altında tek tek yazılır
+                const portions = product.variants.length > 0
+                  ? [{ id: "standart", name: product.priceLabel || "Standart", price: product.price }, ...product.variants]
+                  : [];
 
-                  {/* Fiyat */}
-                  {product.variants.length === 0 ? (
-                    <div className="font-sans text-[#d4af37] font-bold text-lg mb-3">
-                      {formatPrice(Number(product.price))}
+                return (
+                  <div key={product.id} className="py-5 font-sans leading-relaxed first:pt-0">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="min-w-0 break-words font-serif text-xl text-white">{product.name}</h3>
+                      {portions.length === 0 && (
+                        <span className="whitespace-nowrap text-lg font-bold text-[#d4af37]">
+                          {formatPrice(Number(product.price))}
+                        </span>
+                      )}
                     </div>
-                  ) : (
-                    <ul className="font-sans w-full max-w-[260px] mb-3 space-y-1.5">
-                      {[{ id: "standart", name: product.priceLabel || "Standart", price: product.price }, ...product.variants].map((v) => (
-                        <li key={v.id} className="flex items-baseline justify-between gap-4 text-left">
-                          <span className="text-[#ccc] text-base">{v.name}</span>
-                          <span className="text-[#d4af37] font-bold text-lg whitespace-nowrap">{formatPrice(Number(v.price))}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
 
-                  {/* Eski açıklama: işletme içeriği onaylayana kadar gösterilir */}
-                  {!product.ingredients && product.description && (
-                    <p className="font-sans text-[#999] font-light text-sm leading-relaxed max-w-sm mx-auto mb-3">
-                      {product.description}
-                    </p>
-                  )}
+                    {portions.length > 0 && (
+                      <ul className="mt-1 space-y-1">
+                        {portions.map((v) => (
+                          <li key={v.id} className="flex items-baseline justify-between gap-4">
+                            <span className="min-w-0 break-words text-base text-[#d6d6d6]">{v.name}</span>
+                            <span className="whitespace-nowrap text-lg font-bold text-[#d4af37]">{formatPrice(Number(v.price))}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-                  {product.ingredients && (
-                    <p className="font-sans text-[#888] text-xs leading-relaxed max-w-sm mx-auto mb-3">
-                      İçindekiler: {product.ingredients}
-                    </p>
-                  )}
+                    {/* Eski açıklama, işletme içeriği onaylayana kadar gösterilir */}
+                    {(product.ingredients || product.description) && (
+                      <p className="mt-1 text-sm text-[#d6d6d6]">{product.ingredients || product.description}</p>
+                    )}
 
-                  {/* Kalori, alerjen ve etiketler */}
-                  <ProductBadges product={product} />
+                    <ProductInfo product={product} />
 
-                  {suggestionsFor(product).length > 0 && (
-                    <p className="font-sans text-[#d4af37]/90 text-sm leading-relaxed max-w-sm mx-auto mt-4">
-                      Bununla iyi gider: {suggestionsFor(product).map((p) => `${p.name} (${formatPrice(Number(p.price))})`).join(", ")}
-                    </p>
-                  )}
-
-                  {/* Ayırıcı Nokta */}
-                  <div className="w-1 h-1 bg-[#333] rounded-full mt-8 opacity-50 group-last:hidden"></div>
-                </div>
-              ))}
+                    {suggestions.length > 0 && (
+                      <p className="mt-1.5 text-sm text-[#d4af37]">
+                        Yanına: {suggestions.map((p) => `${p.name} (${formatPrice(Number(p.price))})`).join(", ")}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         ))}

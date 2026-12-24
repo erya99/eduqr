@@ -115,7 +115,7 @@ model Product {
   ingredients  String?  @db.Text // İçindekiler
   allergens    String[] @default([])
   allergensConfirmed Boolean @default(false) // İşletme alerjen bilgisini kontrol edip onayladı
-  tags         String[] @default([]) // spicy, vegan
+  tags         String[] @default([]) // spicy, vegan, alcohol, pork
   calories     Int?
   crossSellIds String[] @default([])
   priceLabel  String?  @default("Standart")

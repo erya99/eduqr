@@ -1,3 +1,4 @@
+import { splitLabels } from "@/lib/allergens";
 import { PrismaClient } from "@prisma/client";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -243,6 +244,11 @@ export default async function MenuPage({ params, searchParams }: Props) {
                         <div className="flex flex-wrap gap-4">
                             {category.products.map((product: any) => {
                                 const hasVariants = product.variants && product.variants.length > 0;
+                                const labels = splitLabels(product);
+                                const warnings = [
+                                    ...labels.notices.map((n) => n.label),
+                                    ...(labels.allergens.length > 0 ? [`Alerjen: ${labels.allergens.map((a) => a.label).join(", ")}`] : []),
+                                ];
 
                                 return (
                                     <div 
@@ -297,6 +303,9 @@ export default async function MenuPage({ params, searchParams }: Props) {
                                             <p className="text-xs text-gray-600 leading-snug mt-2 pt-1 border-t border-gray-100">
                                                 {product.ingredients ? `İçindekiler: ${product.ingredients}` : product.description}
                                             </p>
+                                        )}
+                                        {warnings.length > 0 && (
+                                            <p className="text-xs font-bold text-black leading-snug mt-1">{warnings.join(" · ")}</p>
                                         )}
                                     </div>
                                 );

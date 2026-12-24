@@ -64,7 +64,7 @@ const ALLERGEN_WORDS: { stem: string; ids: string[]; label: string; alwaysFree?:
 ];
 
 const ALLERGY = /\b(?:al+er[jg]\w*|hassasiyet\w*|intolerans\w*|duyarli\w*|dokunuyor|dokunur|colya[kg]\w*)\b/;
-const NEGATION = /\b(?:icermeyen\w*|icermez|icermesin|icermiyor|olmayan\w*|olmasin|olmadan|haric|free|degil|yemiyorum|yiyemiyorum|yiyemem|yemem|icmiyorum|icemiyorum|istemiyorum|sevmiyorum|yok)\b/;
+const NEGATION = /\b(?:icermeyen\w*|icermez|icermesin|icermiyor|olmayan\w*|olmasin|olmadan|haric|free|degil|(?!bulam)\w+m[iu]yor\w*|yiyemem|yemem|icmem|icemem|istemem|sevmem|kullanmam|yok)\b/;
 
 const STOP_WORDS = new Set(
   ("var mi mu yok ne neler nedir nasil bir bi sey seyler seyi istiyorum isterim istiyoruz ve veya ya ile olan icin bana bize lazim " +
@@ -79,8 +79,10 @@ const isFree = (p: FilterableProduct, ids: string[]) => {
   // Bilgisi onaylanmamış ürün "içermiyor" sayılmaz
   return p.allergensConfirmed === true && !ids.some((id) => own.includes(id));
 };
-const hasTag = (p: FilterableProduct, id: string) =>
-  splitLabels({ allergens: p.allergens ?? [], tags: p.tags ?? [] }).tags.some((l) => l.id === id);
+const hasTag = (p: FilterableProduct, id: string) => {
+  const own = splitLabels({ allergens: p.allergens ?? [], tags: p.tags ?? [] });
+  return [...own.tags, ...own.notices].some((l) => l.id === id);
+};
 
 function distance(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -215,6 +217,21 @@ export function filterMenu(query: string, products: FilterableProduct[]): Filter
   } else if (hot) {
     tests.push((p) => hasTag(p, "spicy"));
     labels.push("acılı");
+  }
+
+  // --- Alkol, domuz ---
+  // İşaret yoksa "yok" anlamına gelmez, işletme henüz işaretlememiş olabilir: bu durumda personele sorulur.
+  if (/\b(?:alkolsuz|domuzsuz|helal)\w*/.test(q)) return { products: [], message: ASK_STAFF };
+  if (!allergy && !denies) {
+    for (const [re, id, label] of [
+      [/\balkol(?:lu|u)?\b/, "alcohol", "alkol içeren"],
+      [/\bdomuz(?:lu|u)?(?: (?:eti|urunu|etli))?\b/, "pork", "domuz ürünü içeren"],
+    ] as const) {
+      if (!cut(re)) continue;
+      if (!products.some((p) => hasTag(p, id))) return { products: [], message: ASK_STAFF };
+      tests.push((p) => hasTag(p, id));
+      labels.push(label);
+    }
   }
 
   // --- Kalan kelimeler ---
