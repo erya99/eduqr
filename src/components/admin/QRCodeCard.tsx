@@ -18,28 +18,32 @@ export default function QRCodeCard({ slug }: { slug: string }) {
     setMenuUrl(`${window.location.origin}/${slug}`);
   }, [slug]);
 
+  // Baskıda net çıksın diye büyük indirilir
   const downloadQRCode = () => {
     const svg = qrRef.current?.querySelector("svg");
-    if (svg) {
-      const svgData = new XMLSerializer().serializeToString(svg);
+    if (!svg) return;
+
+    const width = 1000;
+    const large = svg.cloneNode(true) as SVGElement;
+    large.setAttribute("width", String(width));
+    large.setAttribute("height", String(width));
+
+    const img = new Image();
+    img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      const img = new Image();
-      
-      img.onload = () => {
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx?.drawImage(img, 0, 0);
-        const pngFile = canvas.toDataURL("image/png");
-        
-        const downloadLink = document.createElement("a");
-        downloadLink.download = `${slug}-qr-code.png`;
-        downloadLink.href = pngFile;
-        downloadLink.click();
-      };
-      
-      img.src = "data:image/svg+xml;base64," + btoa(svgData);
-    }
+      if (!ctx) return;
+
+      canvas.width = width;
+      canvas.height = width;
+      ctx.drawImage(img, 0, 0, width, width);
+
+      const downloadLink = document.createElement("a");
+      downloadLink.download = `${slug}-qr-code.png`;
+      downloadLink.href = canvas.toDataURL("image/png");
+      downloadLink.click();
+    };
+    img.src = "data:image/svg+xml;base64," + btoa(new XMLSerializer().serializeToString(large));
   };
 
   return (

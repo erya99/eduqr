@@ -89,6 +89,8 @@ export default async function MenuPage({ params, searchParams }: Props) {
       calories: p.calories,
       priceLabel: p.priceLabel,
       categoryName: c.name,
+      variants: p.variants.map((v: any) => ({ name: v.name, price: Number(v.price) })),
+      crossSellIds: p.crossSellIds,
     }))
   );
 
