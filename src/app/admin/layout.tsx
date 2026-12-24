@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { SignOutButton } from "@clerk/nextjs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PrismaClient } from "@prisma/client";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { 
   LayoutDashboard, 
@@ -33,6 +32,8 @@ export default async function AdminLayout({
 }) {
   const user = await currentUser();
   if (!user) return redirect("/sign-in");
+  // Güncel Kullanım Koşulları onaylanmadan panele girilemez
+  if (!user.termsAcceptedAt) return redirect("/accept-terms");
 
   const restaurant = await prisma.restaurant.findFirst({
     where: { userId: user.id }
@@ -91,12 +92,12 @@ export default async function AdminLayout({
 
       {/* ÇIKIŞ BUTONU */}
       <div className="p-4 border-t border-border mt-auto bg-background/30">
-        <SignOutButton redirectUrl="/">
-          <Button variant="outline" className="w-full justify-start gap-2 border-red-200 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/10 dark:border-red-900/30 dark:bg-transparent">
+        <form action="/api/auth/signout" method="post">
+          <Button type="submit" variant="outline" className="w-full justify-start gap-2 border-red-200 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/10 dark:border-red-900/30 dark:bg-transparent">
             <LogOut className="h-4 w-4" />
             <span>Çıkış Yap</span>
           </Button>
-        </SignOutButton>
+        </form>
       </div>
     </div>
   );

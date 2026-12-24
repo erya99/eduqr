@@ -1,6 +1,6 @@
 "use client";
 
-import { CldUploadWidget } from "next-cloudinary";
+import UploadWidget from "@/components/admin/UploadWidget";
 import { Button } from "@/components/ui/button";
 import { ImagePlus, Trash } from "lucide-react";
 import Image from "next/image";
@@ -25,7 +25,7 @@ export default function ImageUpload({
   }, []);
 
   const onUpload = (result: any) => {
-    // Cloudinary'den dönen URL'i alıyoruz
+    // Yüklenen görselin adresi
     onChange(result.info.secure_url);
   };
 
@@ -52,8 +52,8 @@ export default function ImageUpload({
         )}
       </div>
 
-      {/* Cloudinary Widget Butonu */}
-      <CldUploadWidget 
+      {/* Görsel yükleme butonu */}
+      <UploadWidget 
         onSuccess={onUpload} 
         uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET} // .env'den alıyor
       >
@@ -69,7 +69,7 @@ export default function ImageUpload({
             </Button>
           );
         }}
-      </CldUploadWidget>
+      </UploadWidget>
     </div>
   );
 }

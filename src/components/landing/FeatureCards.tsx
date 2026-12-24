@@ -13,9 +13,9 @@ const cards = [
     gradient: "from-black/70 via-black/20 to-transparent",
   },
   {
-    category: "Yasal Uyum",
-    title: "Denetim Günü\nSürpriz Yok.",
-    desc: "14 temel alerjen otomatik, yasa değişince tek tıkla güncellenir.",
+    category: "Alerjen & Kalori",
+    title: "Bilgiler\nHer Zaman Masada.",
+    desc: "14 alerjen, içerik ve kalori bilgisi menüde otomatik gösterilir; değişiklikler anında yansır.",
     src: "/anasayfamekan_optimized.jpg",
     gradient: "from-black/70 via-black/20 to-transparent",
   },

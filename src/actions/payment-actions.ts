@@ -1,8 +1,9 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { PrismaClient } from "@prisma/client";
 import { getPaytrToken } from "@/lib/paytr";
+import { PLANS } from "@/lib/plans";
 import { v4 as uuidv4 } from "uuid";
 
 const prisma = new PrismaClient();
@@ -30,18 +31,7 @@ export async function startSubscription(data: {
   const { billing, planType } = data;
 
   // 1. Fiyat ve Sepet İsmini Belirle
-  let priceAmount = 0;
-  let basketName = "";
-
-  if (planType === "yearly") {
-    // Yıllık Plan: 2500 TL + %20 KDV = 3000 TL
-    priceAmount = 3000;
-    basketName = "1 Yıllık EduQR Kampanyalı Abonelik";
-  } else {
-    // Aylık Plan: 250 TL + %20 KDV = 300 TL
-    priceAmount = 300;
-    basketName = "1 Aylık EduQR Aboneliği";
-  }
+  const { price: priceAmount, basketName } = planType === "yearly" ? PLANS.yearly : PLANS.monthly;
 
   // 2. Ödeme Parametrelerini Hazırla
   const merchant_id = process.env.PAYTR_MERCHANT_ID!;

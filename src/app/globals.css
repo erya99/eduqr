@@ -67,16 +67,7 @@
 
 /* ...mevcut kodlar... */
 
-/* Cloudinary Widget Fix - Shadcn Sheet'in üzerine çıkması için */
-iframe[src*="cloudinary"] {
-  z-index: 9999 !important;
-  position: fixed !important;
-}
 
-/* Eğer iframe dışında bir kapsayıcı varsa onu da zorla */
-div[data-test="cloudinary-widget"] {
-  z-index: 9999 !important;
-}
 
 @layer base {
   * {

@@ -125,9 +125,9 @@ export default function FeaturedFeatures() {
 
             <Card className="col-span-full lg:col-span-2" index={3}>
               <IconBadge icon={Info} />
-              <h3 className="text-lg font-bold text-[#0F1C36] mb-2">Yasal Zorunluluklar Cepte</h3>
+              <h3 className="text-lg font-bold text-[#0F1C36] mb-2">Alerjen Bildirimi Kolay</h3>
               <p className="text-[#0F1C36]/60 leading-relaxed text-sm mb-4">
-                Alerjen bildirimlerini kolayca yapın. Müşterileriniz içerikleri görsün, işletmeniz güvende kalsın.
+                Alerjen bildirimlerini kolayca yapın. Müşterileriniz içerikleri görsün, siz de bilgileri tek yerden güncel tutun.
               </p>
               <div className="relative h-36 -mx-6 -mb-6 overflow-hidden rounded-b-3xl">
                 <img

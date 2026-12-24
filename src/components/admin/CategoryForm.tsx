@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { Loader2, Image as ImageIcon, X, Upload } from "lucide-react";
-import { CldUploadWidget } from "next-cloudinary";
+import UploadWidget from "@/components/admin/UploadWidget";
 import Image from "next/image";
 
 export default function CategoryForm({ category, onClose }: { category: any, onClose: () => void }) {
@@ -67,7 +67,7 @@ export default function CategoryForm({ category, onClose }: { category: any, onC
                 </div>
             )}
 
-            <CldUploadWidget 
+            <UploadWidget 
                 uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
                 onSuccess={handleUpload}
             >
@@ -82,7 +82,7 @@ export default function CategoryForm({ category, onClose }: { category: any, onC
                       {imageUrl ? "Görseli Değiştir" : "Görsel Yükle"}
                     </Button>
                 )}
-            </CldUploadWidget>
+            </UploadWidget>
         </div>
       </div>
 

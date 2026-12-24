@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PrismaClient } from "@prisma/client";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import CategoryAddForm from "@/components/admin/CategoryAddForm";
 import { redirect } from "next/navigation";
 import SortableCategoryList from "@/components/admin/SortableCategoryList"; // Yeni sürüklenebilir liste bileşeni

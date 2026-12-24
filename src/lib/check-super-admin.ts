@@ -1,6 +1,6 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 
-// Buraya kendi Clerk'e giriş yaptığın e-posta adresini yaz
+// Süper yönetici Google hesaplarının e-posta adresleri
 const SUPER_ADMINS = [
   "eraygumusbas7@gmail.com", 
   "esranildogan@gmail.com"

@@ -49,7 +49,7 @@ export default function DetailedFeatures() {
         },
         {
             icon: Cloud,
-            title: "Görsel Yükleme (Cloudinary)",
+            title: "Görsel Yükleme",
             description: "Profesyonel bulut altyapısı ile hızlı ve güvenli görsel yönetimi.",
             color: "cyan"
         },

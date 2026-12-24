@@ -11,10 +11,10 @@ import { useRef } from "react";
 
 const faqs = [
     { q: "QR menü nasıl yapılır?", a: "Üye olduktan sonra menü ürünlerinizi, fiyatlarınızı ve varsa fotoğraflarını sisteme giriyorsunuz. Sistem size özel bir QR kod oluşturuyor. Bu kodu masalara yapıştırmanız yeterli." },
-    { q: "Bakanlık denetimine uygun mu?", a: "Evet. Tarım ve Orman Bakanlığı'nın yeni menü etiketleme yönetmeliğine göre kalori ve 14 alerjen bildirimi zorunlu. EduQR bu bilgileri menünüze otomatik olarak entegre eder." },
+    { q: "Mevzuattaki menü zorunluluklarını karşılıyor mu?", a: "EduQR, mevzuatın istediği bilgileri sunmanız için gereken altyapıyı sağlar. Türk Gıda Kodeksi gereği 14 alerjen bildirimi zaten zorunludur; Tarım ve Orman Bakanlığı Kılavuzu (13.03.2026) ile içerik ve kalori bildirimi de zorunlu hale geldi. Fiyat Etiketi Yönetmeliği ise masadaki fiyat listesinin QR kodla sunulmasına izin verir. Bu bilgileri her ürün için girersiniz, menüde otomatik gösterilir. Kapıdaki fiyat listesi, isteyen müşteriye verilecek basılı liste ve girilen bilgilerin doğruluğu işletmenin sorumluluğundadır. EduQR herhangi bir kamu kurumunun onayını almış değildir." },
     { q: "İnternetim çekmezse ne olur?", a: "EduQR bulut tabanlıdır ve düşük internet hızlarında da çalışacak şekilde optimize edilmiştir. Müşterilerinizin telefonunda internet bağlantısı olması yeterlidir." },
     { q: "Fiyatları değiştirmek zor mu?", a: "Telefonunuzdan yönetim paneline girip saniyeler içinde fiyat güncelleyebilirsiniz. Değişiklik anında menüye yansır." },
-    { q: "Ücretlendirme nasıl çalışıyor?", a: "EduQR yıllık 2.500 TL + KDV abonelikle çalışır. İlk ayınız ücretsiz — kredi kartı gerekmez, istediğiniz zaman iptal edebilirsiniz." },
+    { q: "Ücretlendirme nasıl çalışıyor?", a: "Kayıt olduğunuz andan itibaren ilk 30 gün tüm özellikler ücretsizdir, kredi kartı gerekmez. Sonrasında aylık 250 TL + KDV veya yıllık 2.500 TL + KDV paketlerinden birini seçebilirsiniz. Abonelikler otomatik yenilenmez; ödeme yapmazsanız hiçbir ücret alınmaz." },
     { q: "Kaç ürün ekleyebilirim?", a: "Sınırsız. İstediğiniz kadar kategori ve ürün ekleyebilirsiniz." },
     { q: "Kurulum ne kadar sürer?", a: "Üye olduktan sonra menünüzü 15-30 dakika içinde hazırlayabilirsiniz. Teknik bilgiye gerek yok." },
 ];

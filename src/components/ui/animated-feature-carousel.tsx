@@ -105,7 +105,7 @@ const steps: readonly Step[] = [
     name: "04 — Yönetmeye Devam Edin",
     title: "Yönetmeye Devam Edin",
     description: "Fiyat değişikliği, yeni ürün, sezonluk güncelleme — hepsini telefonunuzdan yapın.",
-    bullets: ["Fiyat değişikliği anında yansır", "Yeni ürün ekle, çıkar, düzenle", "Yasal uyum otomatik sağlanır"],
+    bullets: ["Fiyat değişikliği anında yansır", "Yeni ürün ekle, çıkar, düzenle", "Alerjen ve kalori bilgisi menüde"],
   },
 ]
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, Phone, MapPin, Instagram, Linkedin } from "lucide-react";
+import { COMPANY } from "@/lib/legal";
 
 export default function Footer() {
   return (
@@ -52,9 +53,13 @@ export default function Footer() {
             <h4 className="text-xs font-semibold text-white/35 uppercase tracking-wider mb-2.5">Yasal</h4>
             <ul className="space-y-1.5">
               {[
-                { label: "Gizlilik", href: "/legal/privacy" },
-                { label: "Kullanım Şartları", href: "/legal/terms" },
-                { label: "KVKK", href: "/legal/privacy" },
+                { label: "KVKK Aydınlatma Metni", href: "/legal/kvkk" },
+                { label: "Gizlilik Politikası", href: "/legal/privacy" },
+                { label: "Çerez Politikası", href: "/legal/cookies" },
+                { label: "Kullanım Koşulları", href: "/legal/terms" },
+                { label: "Mesafeli Hizmet Sözleşmesi", href: "/legal/distance-sales" },
+                { label: "İptal ve İade", href: "/legal/refund" },
+                { label: "Yasal Bilgiler", href: "/legal" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="text-white/55 hover:text-white transition-colors text-sm">
@@ -91,7 +96,7 @@ export default function Footer() {
 
         {/* Alt çizgi */}
         <div className="border-t border-white/10 pt-5 flex flex-col sm:flex-row justify-between items-center gap-1.5 text-xs text-white/25">
-          <p>© {new Date().getFullYear()} EduQR. eduXperts bünyesinde bir hizmettir.</p>
+          <p>© {new Date().getFullYear()} EduQR. eduXperts bünyesinde bir hizmettir. · <Link href="/legal" className="hover:text-white/60 underline">{COMPANY.legalName}</Link></p>
           <p>Made with ❤️ in Turkey</p>
         </div>
       </div>

@@ -2,19 +2,19 @@
 
 import { PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
+import { requireOwnRestaurant } from "@/lib/owner";
 
 const prisma = new PrismaClient();
 
 // --- 1. KATEGORİ SIRALAMA GÜNCELLEME (YENİ) ---
 export async function reorderCategories(items: { id: string; order: number }[]) {
-  const user = await currentUser();
-  if (!user) throw new Error("Yetkisiz işlem");
+  const restaurant = await requireOwnRestaurant();
 
   // Transaction ile hepsini aynı anda güvenli şekilde güncelle
   const transaction = items.map((item) =>
-    prisma.category.update({
-      where: { id: item.id },
+    prisma.category.updateMany({
+      where: { id: item.id, restaurantId: restaurant.id },
       data: { order: item.order },
     })
   );
@@ -59,20 +59,20 @@ export async function createCategory(formData: FormData) {
 
 // --- 3. KATEGORİ GÜNCELLEME (İsim ve Resim) ---
 export async function updateCategory(formData: FormData) {
-  const user = await currentUser();
-  if (!user) throw new Error("Yetkisiz işlem");
+  const restaurant = await requireOwnRestaurant();
 
   const id = formData.get("id") as string;
   const name = formData.get("name") as string;
   const imageUrl = formData.get("image") as string;
 
-  await prisma.category.update({
-    where: { id },
+  const { count } = await prisma.category.updateMany({
+    where: { id, restaurantId: restaurant.id },
     data: {
       name,
       imageUrl
     }
   });
+  if (count === 0) throw new Error("Yetkisiz işlem");
 
   revalidatePath("/admin/categories");
   revalidatePath("/admin/products"); // Ürünlerde de kategori ismi değiştiği için
@@ -80,14 +80,14 @@ export async function updateCategory(formData: FormData) {
 
 // --- 4. KATEGORİ SİLME ---
 export async function deleteCategory(formData: FormData) {
-  const user = await currentUser();
-  if (!user) throw new Error("Yetkisiz işlem");
+  const restaurant = await requireOwnRestaurant();
 
   const categoryId = formData.get("id") as string;
 
-  await prisma.category.delete({
-    where: { id: categoryId }
+  const { count } = await prisma.category.deleteMany({
+    where: { id: categoryId, restaurantId: restaurant.id }
   });
+  if (count === 0) throw new Error("Yetkisiz işlem");
 
   revalidatePath("/admin/categories");
 }

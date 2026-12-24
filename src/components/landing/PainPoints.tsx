@@ -71,7 +71,7 @@ export default function PainPoints() {
             <div className="relative mt-8">
               <div className="absolute top-12 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 bg-white text-[#0F1C36] rounded-full text-xs font-bold shadow-md flex items-center gap-2 border border-gray-100">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                Sistem %100 Çevrimiçi
+                Sistem Çevrimiçi
               </div>
               <Map />
             </div>
@@ -112,9 +112,9 @@ export default function PainPoints() {
           <div className="grid sm:grid-cols-2 bg-white h-full">
             <FeatureCard
               icon={<ShieldCheck className="w-5 h-5 text-blue-600" />}
-              title="Yasal Uyum"
-              subtitle="Ceza Riskini Sıfırlayın"
-              description="Alerjen bildirimi ve fiyat etiketi yönetmeliğine %100 uyumludur."
+              title="Bilgilendirme Kolaylığı"
+              subtitle="Zorunlu Bilgiler Tek Yerde"
+              description="Alerjen, içerik, kalori ve fiyat bilgilerini tek panelden girin; menüde otomatik gösterilsin."
             />
             <FeatureCard
               icon={<Headphones className="w-5 h-5 text-orange-500" />}

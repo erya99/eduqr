@@ -2,6 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { requireOwnRestaurant } from "@/lib/owner";
 
 const prisma = new PrismaClient();
 
@@ -38,11 +39,14 @@ export async function createReview(formData: FormData, restaurantId: string) {
 // 2. Yorum Silme (Admin Tarafı) - YENİ EKLENDİ
 export async function deleteReview(reviewId: string) {
   try {
-    await prisma.review.delete({
+    const restaurant = await requireOwnRestaurant();
+    const { count } = await prisma.review.deleteMany({
       where: {
         id: reviewId,
+        restaurantId: restaurant.id,
       },
     });
+    if (count === 0) return { success: false, error: "Yetkisiz işlem." };
 
     // Silme işleminden sonra listeyi yenile
     revalidatePath("/admin/reviews");

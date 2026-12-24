@@ -23,7 +23,7 @@ export default function LegalSection() {
               <span className="w-3 h-3 rounded-full bg-white/10" />
             </div>
             <p className="font-serif text-white/90 font-bold text-sm tracking-widest">Gıda Yönetmelikleri</p>
-            <p className="font-serif text-white/30 text-[10px] tracking-wider hidden sm:block">Pazartesi, Mart 2026</p>
+            <p className="font-serif text-white/30 text-[10px] tracking-wider hidden sm:block">Güncelleme: Ekim 2026</p>
           </div>
 
           {/* ── NAV ── */}
@@ -38,7 +38,7 @@ export default function LegalSection() {
           {/* ── BREAKING NEWS ── */}
           <div className="bg-yellow-100 flex items-center overflow-hidden">
             <span className="bg-[#0F1C36] text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 shrink-0">
-              Son Dakika
+              Mevzuat Özeti
             </span>
             <div className="overflow-hidden flex-1">
               <motion.p
@@ -46,7 +46,7 @@ export default function LegalSection() {
                 animate={{ x: ["100%", "-100%"] }}
                 transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
               >
-                Tarım ve Orman Bakanlığı gıda etiketleme kılavuzunu güncelledi · Restoran ve kafelerde kalori ve içerik bildirimi zorunlu hale geliyor · QR kod ile bilgilendirme yasal olarak kabul edildi ·
+                Tarım ve Orman Bakanlığı Gıda Etiketleme Kılavuzu 13.03.2026 tarihinde güncellendi · Restoran ve kafelerde içerik ve kalori bildirimi zorunlu · Bilgilendirme menü, pano veya QR kod ile yapılabilir ·
               </motion.p>
             </div>
           </div>
@@ -58,7 +58,7 @@ export default function LegalSection() {
             <div className="flex items-center gap-3 mb-5">
               <div className="flex-1 h-px bg-[#0F1C36]/12" />
               <p className="font-serif text-[9px] uppercase tracking-[0.22em] text-[#0F1C36]/28 whitespace-nowrap">
-                Türk Gıda Kodeksi · Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği
+                Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği · Kılavuz 13.03.2026
               </p>
               <div className="flex-1 h-px bg-[#0F1C36]/12" />
             </div>
@@ -76,7 +76,7 @@ export default function LegalSection() {
                   { label: "Bileşenler", text: "Ürünün tüm içerikleri açıkça listelenmeli." },
                   { label: "Enerji Değeri", text: "Kalori bilgisi tüketicinin görebileceği şekilde sunulmalı." },
                   { label: "Alerjen İçerikler", text: "Gluten, yumurta, fıstık, süt dahil tüm alerjenler belirtilmeli." },
-                  { label: "Alkol / Domuz", text: "Alkol veya domuz kaynaklı bileşen varsa ayrıca bildirilmeli." },
+                  { label: "Bileşen Adı", text: "Tercihi etkileyen bileşenler ürün adında belirtilmeli (ör. yer fıstıklı baklava)." },
                 ].map((item, i) => (
                   <div key={i} className="space-y-0.5">
                     <p className="font-serif text-[10px] font-black uppercase tracking-widest text-[#0F1C36]/30">{item.label}</p>
@@ -91,10 +91,10 @@ export default function LegalSection() {
                     <span className="font-bold text-gray-800">1 Temmuz 2026</span> — Ulusal zincir restoranlar
                   </p>
                   <p className="font-serif text-xs text-gray-800 leading-relaxed">
-                    <span className="font-bold text-gray-800">31 Ara 2026</span> — 3+ şubeli işletmeler
+                    <span className="font-bold text-gray-800">31 Ara 2026</span> — Aynı ilde 3+ şubeli işletmeler ve diğer işletmeler için içerik bildirimi
                   </p>
                   <p className="font-serif text-xs text-gray-800 leading-relaxed">
-                    <span className="font-bold text-gray-800">31 Ara 2027</span> — Diğer tüm işletmeler
+                    <span className="font-bold text-gray-800">31 Ara 2027</span> — Diğer işletmeler için kalori bildirimi
                   </p>
                 </div>
               </div>
@@ -110,11 +110,11 @@ export default function LegalSection() {
                   />
                 </div>
                 <p className="font-serif text-[10px] text-[#0F1C36]/30 italic">
-                  Bir işletme sahibi yeni yönetmeliği dijital ortamda incelerken. — İstanbul, 2026
+                  Temsili görsel.
                 </p>
 
                 <h2 className="font-serif text-xl md:text-2xl font-black text-[#0F1C36] leading-tight">
-                  Menünüzdeki Sessizlik Bitiyor: Kalori ve İçerik Bildirimi Zorunlu Hale Geliyor
+                  Menünüzdeki Sessizlik Bitiyor: Kalori ve İçerik Bildirimi Zorunlu
                 </h2>
 
                 <p className="font-serif text-sm text-gray-800 leading-relaxed">
@@ -122,23 +122,17 @@ export default function LegalSection() {
                 </p>
 
                 <p className="font-serif text-sm text-gray-800 leading-relaxed">
-                  Yeni düzenleme kapsamında bilgilendirme; menüler, yazı tahtaları, broşürler, dijital ekranlar ve <mark className="bg-yellow-100 text-[#0F1C36] px-0.5">QR kod aracılığıyla</mark> yapılabilecek. QR kod kullanılması durumunda tüketicilere bilgilere nasıl ulaşabilecekleri açık şekilde belirtilecek.
+                  Yeni düzenleme kapsamında bilgilendirme; menüler, yazı tahtaları, broşürler, dijital ekranlar ve <mark className="bg-yellow-100 text-[#0F1C36] px-0.5">QR kod aracılığıyla</mark> yapılabilecek. QR kod kullanılıyorsa, karekod okuyamayan müşterilere bilginin nasıl sağlanacağı da belirtilmeli.
                 </p>
 
                 <p className="font-serif text-sm text-gray-800 leading-relaxed">
-                  Ayrıntılı menü zorunluluğu <mark className="bg-yellow-100 text-[#0F1C36] px-0.5">3 ay sonra uygulanmaya başlanacak.</mark> Uyum için işletme büyüklüğüne göre farklı geçiş süreleri tanındı.
+                  Uyum için işletme büyüklüğüne göre farklı süreler tanındı: ulusal zincirler için süre 1 Temmuz 2026&apos;da doldu, diğer işletmeler için son tarihler <mark className="bg-yellow-100 text-[#0F1C36] px-0.5">31 Aralık 2026 (içerik) ve 31 Aralık 2027 (kalori)</mark>.
                 </p>
 
                 <div className="flex items-center justify-between pt-3 border-t border-[#0F1C36]/10">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-[#0F1C36]/8 flex items-center justify-center">
-                      <span className="text-[9px] font-black text-[#0F1C36]/35">TC</span>
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-[#0F1C36]/45">Tarım ve Orman Bakanlığı</p>
-                      <p className="text-[10px] text-[#0F1C36]/28">Mart 2026</p>
-                    </div>
-                  </div>
+                  <p className="text-[10px] text-[#0F1C36]/45 leading-snug max-w-[60%]">
+                    Kaynak: Tarım ve Orman Bakanlığı, TGK Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği Kılavuzu (13.03.2026)
+                  </p>
                   <Link href="/sign-up">
                     <motion.span
                       whileHover={{ scale: 1.03 }}
@@ -160,13 +154,12 @@ export default function LegalSection() {
                     <img src="/A_comparison_flat.png" alt="Basılı vs dijital menü" className="w-full object-cover" />
                   </div>
                   <h4 className="font-serif text-sm font-black text-[#0F1C36]/85 leading-snug">
-                    Basılı Menü Çağı Kapanıyor
+                    Basılı Menüde Her Güncelleme Masraf
                   </h4>
                   <p className="font-serif text-xs text-gray-700 leading-relaxed">
-                    Yıllık binlerce TL baskı maliyeti ve her güncellemede tekrarlanan masraf. Yeni yönetmelik bu döngüyü tamamen sona erdiriyor.
+                    Fiyat veya içerik her değiştiğinde yeniden baskı gerekir; QR menüde değişiklik anında yayına girer. Not: Fiyat Etiketi Yönetmeliği gereği kapıdaki fiyat listesi ve isteyen müşteriye verilecek basılı liste yine bulundurulmalıdır.
                   </p>
-                  <p className="text-[10px] text-[#0F1C36]/28">Şubat 2026</p>
-                </div>
+                                  </div>
 
                 <div className="h-px bg-[#0F1C36]/8" />
 
@@ -176,17 +169,20 @@ export default function LegalSection() {
                     <img src="/Yasal Mevzuatlara Tam Uyum.jpg" alt="Yasal uyum" className="w-full object-cover" />
                   </div>
                   <h4 className="font-serif text-sm font-black text-[#0F1C36]/85 leading-snug">
-                    EduQR ile Denetimde Tam Güvence
+                    Bildirim İçin Gereken Alanlar Hazır
                   </h4>
                   <p className="font-serif text-xs text-gray-700 leading-relaxed">
-                    Türk Gıda Kodeksi'nin tüm zorunluluklarına otomatik uyum. Müfettiş geldiğinde eksiksiz, güncel, hazır.
+                    Kalori, içerik ve 14 alerjen bilgisi her ürün için girilip menüde otomatik gösterilir. Girilen bilgilerin doğruluğu işletmenin sorumluluğundadır.
                   </p>
-                  <p className="text-[10px] text-[#0F1C36]/28">Ocak 2026</p>
-                </div>
+                                  </div>
 
               </div>
 
             </div>
+
+            <p className="mt-6 pt-3 border-t border-[#0F1C36]/10 font-serif text-[10px] text-[#0F1C36]/40 leading-relaxed">
+              Bu bölüm EduQR tarafından hazırlanmış bilgilendirme amaçlı bir özettir; resmî bir yayın veya Bakanlık açıklaması değildir. Güncel mevzuat için Resmî Gazete ve Tarım ve Orman Bakanlığı duyurularını takip ediniz.
+            </p>
           </div>
 
         </motion.div>

@@ -203,7 +203,7 @@ export default function AboutPage() {
                                 Hemen Başlamaya{" "}
                                 <span className="italic text-blue-400">Hazır mısınız?</span>
                             </h2>
-                            <p className="text-white/50 mb-8 text-sm md:text-base">İlk ayınız ücretsiz. Kredi kartı gerekmez.</p>
+                            <p className="text-white/50 mb-8 text-sm md:text-base">İlk 30 gün ücretsiz. Kredi kartı gerekmez.</p>
                             <Link href="/sign-up">
                                 <Button size="lg" className="h-12 md:h-14 px-8 text-sm md:text-base bg-white text-[#0F1C36] hover:bg-blue-50 font-bold rounded-xl shadow-lg">
                                     Ücretsiz Deneyin →

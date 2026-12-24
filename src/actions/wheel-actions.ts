@@ -2,11 +2,15 @@
 
 import { PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { requireOwnRestaurant } from "@/lib/owner";
 
 const prisma = new PrismaClient();
 
 // 1. Ödül Ekle
 export async function createWheelItem(restaurantId: string, formData: FormData) {
+  const restaurant = await requireOwnRestaurant();
+  if (restaurant.id !== restaurantId) throw new Error("Yetkisiz işlem");
+
   const label = formData.get("label") as string;
   const percentage = parseInt(formData.get("percentage") as string);
 
@@ -25,16 +29,20 @@ export async function createWheelItem(restaurantId: string, formData: FormData) 
 
 // 2. Ödül Sil
 export async function deleteWheelItem(itemId: string) {
-  await prisma.wheelItem.delete({ where: { id: itemId } });
+  const restaurant = await requireOwnRestaurant();
+  const { count } = await prisma.wheelItem.deleteMany({ where: { id: itemId, restaurantId: restaurant.id } });
+  if (count === 0) throw new Error("Yetkisiz işlem");
   revalidatePath("/admin/marketing");
 }
 
 // 3. Durum Değiştir
 export async function toggleWheelItemStatus(itemId: string, currentStatus: boolean) {
-  await prisma.wheelItem.update({
-    where: { id: itemId },
+  const restaurant = await requireOwnRestaurant();
+  const { count } = await prisma.wheelItem.updateMany({
+    where: { id: itemId, restaurantId: restaurant.id },
     data: { isActive: !currentStatus }
   });
+  if (count === 0) throw new Error("Yetkisiz işlem");
   revalidatePath("/admin/marketing");
 }
 

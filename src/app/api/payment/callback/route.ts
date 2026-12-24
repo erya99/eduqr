@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import crypto from "crypto";
+import { extendSubscription, planFromAmount } from "@/lib/plans";
 
 const prisma = new PrismaClient();
 
@@ -26,33 +27,36 @@ export async function POST(req: Request) {
     }
 
     if (status === "success") {
-      // 1. Ödeme kaydını güncelle
-      const payment = await prisma.payment.update({
-        where: { merchantOid: merchant_oid },
-        data: { status: "success" },
-        include: { restaurant: true }
-      });
+      await prisma.$transaction(async (tx) => {
+        // PayTR aynı bildirimi tekrar gönderebilir: süre yalnızca ilk bildirimde uzatılır
+        const { count } = await tx.payment.updateMany({
+          where: { merchantOid: merchant_oid, status: { not: "success" } },
+          data: { status: "success" }
+        });
 
-      // 2. Restoranın aboneliğini 30 gün uzat
-      const now = new Date();
-      const currentEnd = payment.restaurant.subscriptionEnds || now;
-      // Eğer süresi bitmişse bugünden başla, bitmemişse üstüne ekle
-      const startDate = currentEnd < now ? now : currentEnd;
-      
-      const newEndDate = new Date(startDate);
-      newEndDate.setDate(newEndDate.getDate() + 30); // +30 Gün
+        const payment = await tx.payment.findUniqueOrThrow({
+          where: { merchantOid: merchant_oid },
+          include: { restaurant: true }
+        });
+        if (count === 0) return;
 
-      await prisma.restaurant.update({
-        where: { id: payment.restaurantId },
-        data: {
-          isSubscribed: true,
-          subscriptionEnds: newEndDate
-        }
+        // Yıllık ödeme 1 yıl, aylık ödeme 30 gün ekler
+        const plan = planFromAmount(Number(payment.amount));
+        if (!plan) throw new Error("Bilinmeyen ödeme tutarı: " + merchant_oid);
+
+        await tx.restaurant.update({
+          where: { id: payment.restaurantId },
+          data: {
+            isSubscribed: true,
+            isActive: true, // Süresi dolduğu için kapatılan menü ödemeyle yeniden açılır
+            subscriptionEnds: extendSubscription(payment.restaurant.subscriptionEnds, plan)
+          }
+        });
       });
     } else {
-      // Ödeme başarısız
-      await prisma.payment.update({
-        where: { merchantOid: merchant_oid },
+      // Ödeme başarısız (başarıyla tamamlanmış kayıt geri çevrilmez)
+      await prisma.payment.updateMany({
+        where: { merchantOid: merchant_oid, status: { not: "success" } },
         data: { status: "failed" }
       });
     }

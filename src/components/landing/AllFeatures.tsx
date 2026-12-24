@@ -34,7 +34,7 @@ export default function AllFeatures() {
         },
         {
             icon: Cloud,
-            title: "Görsel Yükleme (Cloudinary)",
+            title: "Görsel Yükleme",
             description: "Profesyonel bulut altyapısı ile hızlı ve güvenli görsel yönetimi.",
             color: "cyan"
         },
@@ -91,7 +91,7 @@ export default function AllFeatures() {
                 {/* Bottom CTA */}
                 <div className="text-center mt-12">
                     <p className="text-gray-600">
-                        Ve daha fazlası! <span className="font-bold text-blue-600">14 gün ücretsiz</span> deneyin.
+                        Ve daha fazlası! <span className="font-bold text-blue-600">30 gün ücretsiz</span> deneyin.
                     </p>
                 </div>
             </div>

@@ -34,17 +34,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: "yearly",
             priority: 0.5,
         },
-        {
-            url: `${baseUrl}/legal/privacy`,
+        ...["", "/kvkk", "/privacy", "/cookies", "/terms", "/distance-sales", "/refund", "/menu-privacy"].map((p) => ({
+            url: `${baseUrl}/legal${p}`,
             lastModified: new Date(),
-            changeFrequency: "yearly",
+            changeFrequency: "yearly" as const,
             priority: 0.3,
-        },
-        {
-            url: `${baseUrl}/legal/terms`,
-            lastModified: new Date(),
-            changeFrequency: "yearly",
-            priority: 0.3,
-        },
+        })),
     ];
 }

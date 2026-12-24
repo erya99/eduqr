@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Check, Star } from "lucide-react";
 import PaytrButton from "@/components/admin/PaytrButton"; 
 import { PrismaClient } from "@prisma/client";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
@@ -20,7 +20,7 @@ export default async function SubscriptionPage() {
     "Çark Menü Modülü",             // Yeni
     "Menüyü Görsel Olarak İndirme", // Yeni
     "QR Kod Oluşturucu",
-    "Görsel Yükleme (Cloudinary)",
+    "Görsel Yükleme",
     "7/24 Teknik Destek"
   ];
 

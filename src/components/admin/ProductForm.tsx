@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { Plus, Trash2, X, Image as ImageIcon, Loader2, Upload } from "lucide-react";
-import { CldUploadWidget } from "next-cloudinary";
+import UploadWidget from "@/components/admin/UploadWidget";
 import Image from "next/image";
 import { toast } from "sonner";
 import { findCalories } from "@/lib/calories-db";
@@ -335,13 +335,13 @@ export default function ProductForm({ product, categories = [], products = [] }:
                     </button>
                 </div>
             ) : (
-                <CldUploadWidget uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET} onSuccess={handleUpload}>
+                <UploadWidget uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET} onSuccess={handleUpload}>
                     {({ open }) => (
                         <Button type="button" variant="secondary" onClick={() => open()} className="dark:bg-gray-800 dark:text-white">
                           <Upload className="w-4 h-4 mr-2" /> Resim Yükle
                         </Button>
                     )}
-                </CldUploadWidget>
+                </UploadWidget>
             )}
         </div>
       </div>

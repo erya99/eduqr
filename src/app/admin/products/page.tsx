@@ -1,6 +1,6 @@
 import ProductAddButton from "@/components/admin/ProductAddButton"; 
 import { PrismaClient } from "@prisma/client";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import SortableProductList from "@/components/admin/SortableProductList"; // <-- BU İMPORT ÖNEMLİ
 

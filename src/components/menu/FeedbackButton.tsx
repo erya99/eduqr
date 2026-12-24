@@ -91,6 +91,12 @@ export default function FeedbackButton({ restaurantId }: { restaurantId: string 
             className="h-12 rounded-xl border-gray-200 dark:border-gray-700 focus-visible:ring-primary"
           />
 
+          <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400 -mt-2">
+            Değerlendirmeniz yalnızca bu işletmenin yönetimine iletilir. İletişim bilgisi vermek isteğe bağlıdır; lütfen
+            sağlık bilgisi gibi özel nitelikli veriler yazmayınız.{" "}
+            <a href="/legal/menu-privacy" target="_blank" className="underline">Aydınlatma Metni</a>
+          </p>
+
           <Button type="submit" className="w-full h-12 text-base rounded-xl font-semibold bg-gradient-to-r from-primary to-violet-600 hover:opacity-90 transition-opacity" disabled={loading || rating === 0}>
             {loading ? "Gönderiliyor..." : "Yöneticiye İlet"} <Send className="w-5 h-5 ml-2" />
           </Button>

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Image as ImageIcon, X, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { CldUploadWidget } from "next-cloudinary"; // DİKKAT: CldUploadButton yerine Widget kullanıyoruz
+import UploadWidget from "@/components/admin/UploadWidget";
 import Image from "next/image";
 
 export default function CategoryAddForm() {
@@ -54,7 +54,7 @@ export default function CategoryAddForm() {
                     </button>
                 </div>
             ) : (
-                <CldUploadWidget 
+                <UploadWidget 
                     uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
                     onSuccess={handleUpload}
                 >
@@ -70,7 +70,7 @@ export default function CategoryAddForm() {
                             </button>
                         );
                     }}
-                </CldUploadWidget>
+                </UploadWidget>
             )}
             
             {/* Server Action'ın okuması için Gizli Input */}

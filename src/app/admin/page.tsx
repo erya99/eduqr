@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PrismaClient } from "@prisma/client";
 import QRCodeCard from "@/components/admin/QRCodeCard";
-import { currentUser } from "@clerk/nextjs/server"; 
+import { currentUser } from "@/lib/auth"; 
 import { redirect } from "next/navigation";
 import { Eye, TrendingUp } from "lucide-react"; // İkonlar eklendi
 

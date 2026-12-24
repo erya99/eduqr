@@ -15,7 +15,7 @@ export default function PricingPage() {
     "Çark Menü Modülü",
     "Menüyü Görsel Olarak İndirme",
     "QR Kod Oluşturucu",
-    "Görsel Yükleme (Cloudinary)",
+    "Görsel Yükleme",
     "7/24 Teknik Destek",
     "Anlık Güncelleme"
   ];

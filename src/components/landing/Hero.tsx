@@ -78,7 +78,7 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.35 }}
             className="text-base md:text-xl text-white/80 max-w-2xl mb-8 md:mb-10 leading-relaxed px-2"
           >
-            Fiyatlarınızı anında güncelleyin, yasal yükümlülüklerinizi otomatik karşılayın,
+            Fiyatlarınızı anında güncelleyin, alerjen ve kalori bilgilerini kolayca gösterin,
             müşteri deneyimini yükseltin. EduQR ile restoranınızı yönetmek değil,{" "}
             <em className="not-italic font-semibold text-white">büyütmek</em> için zaman ayırın.
           </motion.p>
@@ -120,7 +120,7 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.65 }}
             className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs sm:text-sm text-white/60 font-medium"
           >
-            <span className="flex items-center gap-1.5"><span className="text-green-400">✓</span> Ticaret Bakanlığı Yönetmeliği&apos;ne tam uyumlu</span>
+            <span className="flex items-center gap-1.5"><span className="text-green-400">✓</span> Alerjen ve kalori bildirimi hazır</span>
             <span className="hidden sm:block text-white/30">|</span>
             <span className="flex items-center gap-1.5"><span className="text-green-400">✓</span> Kurulum 10 dakika</span>
             <span className="hidden sm:block text-white/30">|</span>

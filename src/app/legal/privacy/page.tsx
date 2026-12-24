@@ -1,65 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { COMPANY } from "@/lib/legal";
+import { DocTitle, H2, P, UL } from "@/components/legal/Doc";
+
+export const metadata: Metadata = {
+  title: "Gizlilik Politikası | EduQR",
+  description: "EduQR kişisel verilerin korunması ve bilgi güvenliği politikası.",
+};
+
+const a = "text-blue-600 underline";
+
 export default function PrivacyPage() {
   return (
-    <article className="space-y-6 text-gray-700">
-      <h1 className="text-3xl font-bold text-gray-900 pb-4 border-b">Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-      
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">1. Veri Sorumlusu</h2>
-        <p>
-          6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, kişisel verileriniz EduQR ("Şirket") tarafından aşağıda açıklanan kapsamda işlenebilecektir.
-        </p>
-      </section>
+    <article className="text-gray-700">
+      <DocTitle>Gizlilik ve Kişisel Verilerin Korunması Politikası</DocTitle>
 
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">2. Hangi Verileri Topluyoruz?</h2>
-        <ul className="list-disc pl-5 space-y-2">
-          <li><strong>Kimlik Bilgileri:</strong> Ad, Soyad (Kayıt aşamasında).</li>
-          <li><strong>İletişim Bilgileri:</strong> E-posta adresi, Telefon numarası.</li>
-          <li><strong>Fatura Bilgileri:</strong> Fatura düzenlenmesi için yasal olarak zorunlu olan; Ad/Soyad veya Ticari Ünvan, T.C. Kimlik Numarası veya Vergi Numarası, Vergi Dairesi ve Açık Adres bilgileri.</li>
-          <li><strong>İşlem Güvenliği:</strong> IP adresi, giriş-çıkış kayıtları.</li>
-          <li><strong>Ödeme Bilgileri:</strong> Ödeme işlemleri PayTR altyapısı üzerinden güvenli bir şekilde gerçekleştirilmekte olup, kredi kartı bilgileriniz sunucularımızda ASLA saklanmamaktadır.</li>
-        </ul>
-      </section>
+      <P>
+        {COMPANY.brand} olarak kişisel verilerinizi 6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;)
+        ve ilgili mevzuata uygun şekilde işliyoruz. Bu politika, verilerinize nasıl yaklaştığımızı genel hatlarıyla
+        açıklar. Hangi verilerin, hangi amaç ve hukuki sebeplerle işlendiğine, kimlere aktarıldığına ve
+        haklarınıza ilişkin ayrıntılı bilgi{" "}
+        <Link href="/legal/kvkk" className={a}>KVKK Aydınlatma Metni</Link>&apos;nde yer almaktadır.
+      </P>
 
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">3. Verilerin İşlenme Amacı</h2>
-        <p>
-          Toplanan kişisel verileriniz; üyelik işlemlerinin gerçekleştirilmesi, hizmetin sağlanması, ödeme işlemlerinin yürütülmesi ve <strong>yasal fatura düzenleme yükümlülüklerinin yerine getirilmesi</strong> amacıyla işlenmektedir.
-        </p>
-      </section>
+      <H2>1. Temel İlkelerimiz</H2>
+      <P>KVKK m.4 uyarınca kişisel verileri:</P>
+      <UL>
+        <li>Hukuka ve dürüstlük kurallarına uygun,</li>
+        <li>Doğru ve gerektiğinde güncel,</li>
+        <li>Belirli, açık ve meşru amaçlar için,</li>
+        <li>İşlendikleri amaçla bağlantılı, sınırlı ve ölçülü,</li>
+        <li>Mevzuatta öngörülen veya amacın gerektirdiği süre kadar saklanarak</li>
+      </UL>
+      <P>işleriz. Kişisel verilerinizi satmayız ve reklam amacıyla üçüncü kişilerle paylaşmayız.</P>
 
-      {/* --- YENİ EKLENEN KRİTİK BÖLÜM --- */}
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">4. Veri Saklama ve İmha Politikası (Veri Minimizasyonu)</h2>
-        <p className="mb-2">
-          Şirketimiz, KVKK'nın "Veri Minimizasyonu" ilkesini benimsemektedir. Bu kapsamda:
-        </p>
-        <ul className="list-disc pl-5 space-y-2">
-          <li>
-            Fatura düzenlemek amacıyla toplanan hassas veriler (TCKN, Vergi No, Açık Adres), fatura kesim işlemi tamamlandıktan hemen sonra <strong>sistemlerimizden kalıcı olarak silinmektedir (Hard Delete).</strong>
-          </li>
-          <li>
-            İşlem geçmişi kayıtlarımızda bu veriler geri döndürülemez şekilde maskelenerek (Örn: <em>Ah*** Yıl***</em> veya <em>12*****89</em> şeklinde) anonim olarak tutulmaktadır.
-          </li>
-          <li>
-            Böylece kişisel verileriniz, işleme amacı ortadan kalktığı anda dijital ortamlarımızdan imha edilir ve olası veri ihlali risklerine karşı en üst düzeyde korunur.
-          </li>
-        </ul>
-      </section>
+      <H2>2. Veri Minimizasyonu</H2>
+      <UL>
+        <li>Fatura için girilen T.C. kimlik/vergi numarası ve adres bilgileri, fatura düzenlendikten sonra ve her durumda en geç 24 saat içinde sistemimizden kalıcı olarak silinir; işlem geçmişinde yalnızca geri döndürülemez şekilde maskelenmiş hali (ör. <em>Ah*** Yıl***</em>) tutulur.</li>
+        <li>Kredi/banka kartı bilgileri tarafımızca görülmez ve saklanmaz; ödeme, Türkiye Cumhuriyet Merkez Bankası lisanslı PayTR altyapısında gerçekleşir.</li>
+        <li>Menü ziyaretçilerinden üyelik veya kimlik bilgisi istenmez. Menü görüntülenme sayısı kişiyle ilişkilendirilmeden, yalnızca toplam sayı olarak tutulur.</li>
+      </UL>
 
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">5. Verilerin Aktarımı</h2>
-        <p>
-          Kişisel verileriniz, yasal zorunluluklar (Resmi makamlar, Gelir İdaresi Başkanlığı) ve hizmetin sağlanması için gerekli olan iş ortaklarımız (Clerk, PayTR, Cloudinary) dışında üçüncü kişilerle paylaşılmaz.
-        </p>
-      </section>
+      <H2>3. Verilerin Tutulduğu Yer</H2>
+      <P>
+        Veritabanımız, uygulama sunucularımız, görseller ve oturum bilgileri Türkiye&apos;deki sunucularımızda
+        bulunmaktadır; kişisel verileriniz yurt dışına aktarılmamaktadır. Giriş, Google hesabınızla yapılır;
+        bu sırada Google&apos;a tarafımızca veri gönderilmez. Ayrıntılar için{" "}
+        <Link href="/legal/kvkk" className={a}>Aydınlatma Metni&apos;nin 4. maddesine</Link> bakınız.
+      </P>
 
-      <section>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">6. Haklarınız</h2>
-        <p>
-          KVKK'nın 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini isteme ve silinmesini talep etme hakkına sahipsiniz. Talepleriniz için bizimle iletişime geçebilirsiniz.
-        </p>
-      </section>
+      <H2>4. Bilgi Güvenliği Tedbirleri</H2>
+      <P>KVKK m.12 uyarınca aldığımız başlıca teknik ve idari tedbirler:</P>
+      <UL>
+        <li>Tüm bağlantılarda HTTPS/TLS şifreleme,</li>
+        <li>Şifre tutulmaması; girişin Google hesabı üzerinden yapılması ve oturumların imzalı, yalnızca sunucunun okuyabildiği (httpOnly) çerezlerle yönetilmesi,</li>
+        <li>Yönetim paneline erişimin yetki ile sınırlandırılması ve her işletmenin yalnızca kendi verisine erişebilmesi,</li>
+        <li>Sunucu erişiminin anahtar tabanlı kimlik doğrulama ile sınırlandırılması,</li>
+        <li>Hassas fatura verilerinin işlem sonrası imha edilmesi ve maskelenmesi,</li>
+        <li>Hizmet sağlayıcılarla gizlilik ve veri koruma yükümlülükleri içeren sözleşmeler yapılması.</li>
+      </UL>
+
+      <H2>5. Veri İhlali</H2>
+      <P>
+        Kişisel verilerin kanuni olmayan yollarla başkaları tarafından elde edilmesi halinde, KVKK m.12/5 ve Kurul
+        kararları uyarınca durum en kısa sürede ve en geç 72 saat içinde Kişisel Verileri Koruma Kurulu&apos;na,
+        makul en kısa sürede de etkilenen kişilere bildirilir.
+      </P>
+
+      <H2>6. Restoran Müşterilerinin Verileri</H2>
+      <P>
+        İşletmelerin menü sayfaları üzerinden müşterilerinden topladığı değerlendirme ve iletişim bilgileri
+        bakımından veri sorumlusu ilgili işletmedir; {COMPANY.brand} bu veriler için veri işleyen sıfatıyla hareket
+        eder. Bkz. <Link href="/legal/menu-privacy" className={a}>Menü Ziyaretçileri Aydınlatma Metni</Link>.
+      </P>
+
+      <H2>7. Çerezler</H2>
+      <P>
+        Sitemizde yalnızca hizmetin çalışması için zorunlu çerezler ve benzeri teknolojiler kullanılmaktadır.
+        Ayrıntılar: <Link href="/legal/cookies" className={a}>Çerez Politikası</Link>.
+      </P>
+
+      <H2>8. Çocukların Verileri</H2>
+      <P>
+        Platform işletmelere yönelik bir hizmettir; üyelik için 18 yaşını doldurmuş olmak gerekir. 18 yaş altındaki
+        kişilere ait verileri bilerek toplamayız.
+      </P>
+
+      <H2>9. Haklarınız ve İletişim</H2>
+      <P>
+        KVKK m.11 kapsamındaki haklarınızı kullanmak için <strong>{COMPANY.email}</strong> adresine yazabilirsiniz.
+        Başvuru yöntemleri Aydınlatma Metni&apos;nin 7. maddesinde açıklanmıştır.
+      </P>
+
+      <H2>10. Değişiklikler</H2>
+      <P>
+        Bu politika mevzuat veya hizmetlerimizdeki değişikliklere göre güncellenebilir. Güncel metin her zaman bu
+        sayfada yayınlanır; önemli değişiklikler üyelere e-posta veya panel bildirimi ile duyurulur.
+      </P>
     </article>
   );
 }

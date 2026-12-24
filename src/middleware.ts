@@ -1,17 +1,22 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, verify } from "@/lib/session";
 
-// Korunacak rotalara super-admin'i de ekle
-const isProtectedRoute = createRouteMatcher(['/admin(.*)', '/super-admin(.*)', '/onboarding(.*)']);
+// Giriş gerektiren sayfalar
+const PROTECTED = [/^\/admin(\/|$)/, /^\/super-admin(\/|$)/, /^\/onboarding(\/|$)/, /^\/accept-terms(\/|$)/];
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isProtectedRoute(req)) {
-    await auth.protect();
-  }
-});
+export default async function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  if (!PROTECTED.some((r) => r.test(pathname))) return NextResponse.next();
+
+  const session = await verify(req.cookies.get(SESSION_COOKIE)?.value);
+  if (session) return NextResponse.next();
+
+  // nginx arkasında req.nextUrl iç adresi (localhost:3000) verir; sitenin gerçek adresi kullanılır
+  const url = new URL("/sign-in", process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin);
+  url.search = `?next=${encodeURIComponent(pathname + search)}`;
+  return NextResponse.redirect(url);
+}
 
 export const config = {
-  matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    '/(api|trpc)(.*)',
-  ],
+  matcher: ["/admin/:path*", "/super-admin/:path*", "/onboarding/:path*", "/accept-terms/:path*"],
 };

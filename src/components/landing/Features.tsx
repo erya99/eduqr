@@ -22,8 +22,8 @@ const FEATURES = [
   },
   {
     id: 3,
-    label: "Yasal Uyum & Alerjen",
-    description: "Fiyat Etiketi Yönetmeliği ve Türk Gıda Kodeksi'nin gerektirdiği 14 temel alerjen bildirimi sisteme entegre edilmiştir. Müfettiş geldiğinde gösterecek her şey hazır, eksiksiz ve güncel.",
+    label: "Alerjen, İçerik & Kalori",
+    description: "Türk Gıda Kodeksi kapsamında bildirilmesi gereken 14 alerjen, içerik ve kalori bilgisi için alanlar hazırdır; girdiğiniz bilgiler menüde otomatik ve her zaman güncel gösterilir.",
     icon: Scale,
     image: "/feature-legal.png",
   },

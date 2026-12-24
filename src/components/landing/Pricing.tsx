@@ -68,7 +68,7 @@ export default function Pricing() {
                         <Link href="/sign-up" className="block">
                             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                                 <Button size="lg" className="w-full text-base h-14 bg-[#0F1C36] hover:bg-blue-900 text-white rounded-xl shadow-lg transition-all hover:shadow-blue-900/30">
-                                    Hemen Başlayın — İlk Ay Ücretsiz →
+                                    Hemen Başlayın — İlk 30 Gün Ücretsiz →
                                 </Button>
                             </motion.div>
                         </Link>

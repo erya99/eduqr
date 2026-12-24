@@ -2,6 +2,8 @@
 
 import { PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { requireOwnRestaurant } from "@/lib/owner";
+import { planFromAmount } from "@/lib/plans";
 import { isSuperAdmin } from "@/lib/check-super-admin"; 
 
 const prisma = new PrismaClient();
@@ -16,6 +18,10 @@ export async function createInvoiceRequest(data: {
   address: string;
   amount: number;
 }) {
+  const restaurant = await requireOwnRestaurant();
+  if (restaurant.id !== data.restaurantId) throw new Error("Yetkisiz işlem");
+  if (!planFromAmount(data.amount)) throw new Error("Geçersiz tutar");
+
   await prisma.tempInvoiceRequest.create({
     data: {
       restaurantId: data.restaurantId,

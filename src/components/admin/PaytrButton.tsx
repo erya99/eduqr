@@ -127,6 +127,24 @@ export default function PaytrButton({ restaurantId, planType, price, label }: Pa
             <Textarea name="address" required onChange={handleChange} placeholder="Mahalle, Sokak, No..." />
           </div>
 
+          <p className="text-xs text-gray-500 leading-relaxed">
+            Fatura bilgileriniz faturanın düzenlenmesi (VUK) ve ödemenin alınması amacıyla işlenir, ödeme için PayTR&apos;a
+            iletilir. T.C. kimlik/vergi no ve adres, fatura düzenlendikten sonra ve en geç 24 saat içinde sistemimizden silinir.{" "}
+            <a href="/legal/kvkk" target="_blank" className="text-blue-600 underline">KVKK Aydınlatma Metni</a>
+          </p>
+
+          <label className="flex items-start gap-2.5 text-sm text-gray-700 cursor-pointer">
+            <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-blue-600 shrink-0" />
+            <span className="leading-relaxed">
+              <a href="/legal/distance-sales" target="_blank" className="text-blue-600 underline">
+                Ön Bilgilendirme Formu ve Mesafeli Hizmet Sözleşmesi
+              </a>
+              &apos;ni ve{" "}
+              <a href="/legal/refund" target="_blank" className="text-blue-600 underline">İptal ve İade Koşulları</a>
+              &apos;nı okudum, kabul ediyorum. Hizmetin ödeme sonrası anında başlatılmasını talep ediyorum.
+            </span>
+          </label>
+
           <Button type="submit" disabled={loading} className="w-full mt-2">
             {loading ? <Loader2 className="animate-spin" /> : "Ödemeye Geç ->"}
           </Button>

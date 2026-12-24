@@ -2,7 +2,8 @@
 
 import { PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@/lib/auth";
+import { requireOwnRestaurant } from "@/lib/owner";
 
 const prisma = new PrismaClient();
 
@@ -11,12 +12,11 @@ type VariantInput = { name: string; price: number };
 
 // --- 1. ÜRÜN SIRALAMA GÜNCELLEME ---
 export async function reorderProducts(items: { id: string; order: number }[]) {
-  const user = await currentUser();
-  if (!user) throw new Error("Yetkisiz işlem");
+  const restaurant = await requireOwnRestaurant();
 
   const transaction = items.map((item) =>
-    prisma.product.update({
-      where: { id: item.id },
+    prisma.product.updateMany({
+      where: { id: item.id, category: { restaurantId: restaurant.id } },
       data: { order: item.order },
     })
   );
@@ -115,6 +115,14 @@ export async function updateProduct(formData: FormData) {
   if (!restaurant) throw new Error("Restoran bulunamadı");
 
   const id = formData.get("id") as string;
+
+  // Ürün bu restorana ait değilse dokunma
+  const owned = await prisma.product.findFirst({
+    where: { id, category: { restaurantId: restaurant.id } },
+    select: { id: true }
+  });
+  if (!owned) throw new Error("Yetkisiz işlem");
+
   const name = formData.get("name") as string;
   const price = parseFloat(formData.get("price") as string);
   const description = formData.get("description") as string;
@@ -182,7 +190,11 @@ export async function updateProduct(formData: FormData) {
 
 // --- 4. ÜRÜN SİLME ---
 export async function deleteProduct(formData: FormData) {
+    const restaurant = await requireOwnRestaurant();
     const productId = formData.get("id") as string;
-    await prisma.product.delete({ where: { id: productId } });
+    const { count } = await prisma.product.deleteMany({
+      where: { id: productId, category: { restaurantId: restaurant.id } }
+    });
+    if (count === 0) throw new Error("Yetkisiz işlem");
     revalidatePath("/admin/products");
 }

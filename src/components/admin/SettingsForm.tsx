@@ -6,7 +6,7 @@ import { Restaurant } from "@prisma/client"; // Prisma client generate edildikte
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { CldUploadWidget } from "next-cloudinary";
+import UploadWidget from "@/components/admin/UploadWidget";
 import Image from "next/image";
 import { updateRestaurant } from "@/actions/restaurant-actions";
 import { Loader2, Upload, ImageIcon, X, LayoutGrid, List, Smartphone } from "lucide-react";
@@ -264,7 +264,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
               </div>
               
               <div className="w-full">
-                 <CldUploadWidget
+                 <UploadWidget
                     uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
                     onSuccess={(result) => handleUpload(result, "logoUrl")}
                  >
@@ -280,7 +280,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
                           {formData.logoUrl ? "Logoyu Değiştir" : "Logo Yükle"}
                         </Button>
                     )}
-                 </CldUploadWidget>
+                 </UploadWidget>
                  <p className="text-xs text-gray-500 text-center mt-1">Kare (1:1)</p>
               </div>
             </div>
@@ -308,7 +308,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
               </div>
               
               <div>
-                <CldUploadWidget
+                <UploadWidget
                     uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
                     onSuccess={(result) => handleUpload(result, "coverUrl")}
                 >
@@ -324,7 +324,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
                         {formData.coverUrl ? "Kapağı Değiştir" : "Kapak Yükle"}
                         </Button>
                     )}
-                </CldUploadWidget>
+                </UploadWidget>
                 <p className="text-xs text-gray-500 text-center mt-1">Menü üst kısmı için.</p>
               </div>
             </div>
@@ -359,7 +359,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
               </div>
               
               <div>
-                <CldUploadWidget
+                <UploadWidget
                     uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
                     onSuccess={(result) => handleUpload(result, "landingImageUrl")}
                 >
@@ -375,7 +375,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
                         {formData.landingImageUrl ? "Görseli Değiştir" : "Görsel Yükle"}
                         </Button>
                     )}
-                </CldUploadWidget>
+                </UploadWidget>
                 <p className="text-xs text-gray-500 text-center mt-1">1080x1920 px önerilir.</p>
               </div>
             </div>
