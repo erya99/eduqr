@@ -53,6 +53,9 @@ export default function ProductForm({ product, categories = [], products = [], o
   const initialLabels = splitLabels(product ?? {});
   const [selectedAllergens, setSelectedAllergens] = useState<string[]>(initialLabels.allergens.map((a) => a.id));
   const [selectedTags, setSelectedTags] = useState<string[]>(initialLabels.tags.map((t) => t.id));
+  // Eski açıklama yazısı, işletme onaylamadan "içindekiler" beyanı sayılmaz
+  const [content, setContent] = useState<string>(product?.ingredients || product?.description || "");
+  const [contentConfirmed, setContentConfirmed] = useState<boolean>(!!product?.ingredients || !product?.description);
   const [allergensConfirmed, setAllergensConfirmed] = useState<boolean>(product?.allergensConfirmed ?? false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -232,13 +235,32 @@ export default function ProductForm({ product, categories = [], products = [], o
         <p className="text-[10px] text-gray-500 dark:text-gray-400">Boş bırakılırsa menüde gösterilmez.</p>
       </div>
 
-      {/* --- İÇİNDEKİLER --- */}
+      {/* --- İÇERİK --- */}
       <div className="grid gap-2">
-        <Label htmlFor="ingredients" className="dark:text-gray-200">İçindekiler</Label>
+        <Label htmlFor="content" className="dark:text-gray-200">İçerik</Label>
+        {/* Onaylanmayan eski açıklama olduğu gibi kalır; içerik silinirse menüde geri görünmemesi için o da silinir */}
+        <input type="hidden" name="ingredients" value={contentConfirmed ? content : ""} />
+        <input
+          type="hidden"
+          name="description"
+          value={contentConfirmed && !content.trim() ? "" : product?.description || ""}
+        />
+        {!contentConfirmed && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+            <span>Bu, eski açıklama yazınız. Tüm malzemeler yazıyorsa onaylayın, yazmıyorsa düzeltin.</span>
+            <Button type="button" size="sm" variant="outline" onClick={() => setContentConfirmed(true)}>
+              Onayla
+            </Button>
+          </div>
+        )}
         <Textarea
-          id="ingredients"
-          name="ingredients"
-          defaultValue={product?.ingredients || ""}
+          id="content"
+          rows={4}
+          value={content}
+          onChange={(e) => {
+            setContent(e.target.value);
+            setContentConfirmed(true);
+          }}
           placeholder="Örn: Dana kıyma, soğan, buğday unu, tuz, karabiber"
           className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
         />
@@ -360,17 +382,6 @@ export default function ProductForm({ product, categories = [], products = [], o
                 </Button>
             </div>
         ))}
-      </div>
-
-      {/* --- AÇIKLAMA --- */}
-      <div className="grid gap-2">
-        <Label htmlFor="description" className="dark:text-gray-200">Açıklama</Label>
-        <Textarea 
-          id="description" 
-          name="description" 
-          defaultValue={product?.description || ""}
-          className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
-        />
       </div>
 
       {/* --- RESİM --- */}

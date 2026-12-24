@@ -284,9 +284,9 @@ export default async function MenuPage({ params, searchParams }: Props) {
                                             </div>
                                         )}
 
-                                        {product.description && (
+                                        {(product.ingredients || product.description) && (
                                             <p className="text-xs text-gray-600 leading-snug mt-2 pt-1 border-t border-gray-100">
-                                                {product.description}
+                                                {product.ingredients ? `İçindekiler: ${product.ingredients}` : product.description}
                                             </p>
                                         )}
                                     </div>

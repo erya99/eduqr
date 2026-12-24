@@ -141,8 +141,8 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
                     {formatPrice(Number(product.price))}
                   </div>
 
-                  {/* Açıklama */}
-                  {product.description && (
+                  {/* Eski açıklama: işletme içeriği onaylayana kadar gösterilir */}
+                  {!product.ingredients && product.description && (
                     <p className="font-sans text-[#999] font-light text-sm leading-relaxed max-w-sm mx-auto mb-3">
                       {product.description}
                     </p>

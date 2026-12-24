@@ -92,9 +92,9 @@ export default function ProductCard({
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight mb-1">
               {name}
             </h3>
-            {description && (
+            {(ingredients || description) && (
               <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">
-                {description}
+                {ingredients || description}
               </p>
             )}
 
@@ -182,8 +182,8 @@ export default function ProductCard({
                 </div>
               )}
 
-              {/* Açıklama */}
-              {description && (
+              {/* Eski açıklama: işletme içeriği onaylayana kadar gösterilir */}
+              {!ingredients && description && (
                 <p className="text-gray-500 dark:text-gray-400 text-sm mb-4 leading-relaxed">
                   {description}
                 </p>

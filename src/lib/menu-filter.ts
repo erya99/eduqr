@@ -164,7 +164,7 @@ export function filterMenu(query: string, products: FilterableProduct[]): Filter
   const qNorm = normalize(q);
   const filtered = products.filter((p) => {
     const name = normalize(p.name);
-    const desc = normalize(p.description || "");
+    const desc = normalize(p.ingredients ? "" : p.description || "");
     const cat = normalize(p.categoryName || "");
     const ingredients = normalize(p.ingredients || "");
     return [name, desc, cat, ingredients].some((text) => text.includes(qNorm));
