@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { Plus, Trash2, X, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import UploadWidget from "@/components/admin/UploadWidget";
+import SuggestionPicker from "@/components/admin/SuggestionPicker";
 import Image from "next/image";
 import { toast } from "sonner";
 import { findCalories } from "@/lib/calories-db";
@@ -59,14 +60,6 @@ export default function ProductForm({ product, categories = [], products = [], o
   const [allergensConfirmed, setAllergensConfirmed] = useState<boolean>(product?.allergensConfirmed ?? false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedCrossSells, setSelectedCrossSells] = useState<string[]>(product?.crossSellIds || []);
-
-  const toggleCrossSell = (id: string) => {
-    setSelectedCrossSells((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  };
-
   const otherProducts = products.filter((p) => p.id !== product?.id);
   const [calories, setCalories] = useState<string>(product?.calories?.toString() ?? "");
   const [calorieSuggestion, setCalorieSuggestion] = useState<number | null>(null);
@@ -322,32 +315,12 @@ export default function ProductForm({ product, categories = [], products = [], o
       </div>
 
       {/* --- YANINDA ÖNERİLECEKLER (cross-sell) --- */}
-      {otherProducts.length > 0 && (
-        <div className="grid gap-2 pt-2">
-          <Label className="dark:text-gray-200">Yanında Önerilecek Ürünler</Label>
-          <p className="text-[10px] text-gray-500 dark:text-gray-400">Müşteri bu ürünü açınca altında gösterilir. Örn: pizzanın yanında ayran.</p>
-          <div className="flex flex-wrap gap-2">
-            {otherProducts.map((p) => {
-              const isSelected = selectedCrossSells.includes(p.id);
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => toggleCrossSell(p.id)}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border transition-all ${
-                    isSelected
-                      ? "bg-green-100 border-green-500 text-green-700 dark:bg-green-900/40 dark:text-green-300 dark:border-green-500"
-                      : "bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  }`}
-                >
-                  {isSelected ? "✓ " : ""}{p.name}
-                </button>
-              );
-            })}
-          </div>
-          <input type="hidden" name="crossSellIds" value={JSON.stringify(selectedCrossSells)} />
-        </div>
-      )}
+      <SuggestionPicker
+        products={otherProducts}
+        categories={categories}
+        ownCategoryId={product?.categoryId}
+        initialIds={product?.crossSellIds}
+      />
 
       {/* --- VARYASYONLAR --- */}
       <div className="border p-4 rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-gray-700 space-y-3 mt-2">
