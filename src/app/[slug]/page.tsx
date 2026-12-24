@@ -98,7 +98,7 @@ export default async function MenuPage({ params, searchParams }: Props) {
   return (
     <div 
       data-theme={restaurant.colorPalette || "blue"}
-      className={`min-h-screen relative text-gray-900 dark:text-gray-100 transition-colors duration-300 pb-24 overflow-x-clip ${isModernDesign && !isPdfMode ? "bg-[#0c0c0c]" : ""}`}
+      className={`min-h-screen relative text-gray-900 dark:text-gray-100 transition-colors duration-300 pb-24 overflow-x-clip ${isModernDesign && !isPdfMode ? "bg-[#faf6ef] dark:bg-[#14110e]" : ""}`}
     >
       
       <ThemeOnBody theme={restaurant.colorPalette || "blue"} />
@@ -338,7 +338,6 @@ export default async function MenuPage({ params, searchParams }: Props) {
             </div>
           </div>
 
-          <div className={isModernDesign ? "dark" : ""}>
           <footer className="fixed bottom-0 left-0 right-0 z-50">
             {/* Bulanıklık ayrı katmanda: footer'da olsa çark ve arama pencereleri çubuğun içine sıkışır */}
             <div className="absolute inset-0 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800" />
@@ -348,11 +347,9 @@ export default async function MenuPage({ params, searchParams }: Props) {
                 {/* Yeni Nesil tasarımda çark, açılış ekranındaki "Fırsatlar" düğmesinde */}
                 {!isNewGenDesign && <SpinWheel restaurantId={restaurant.id} items={wheelItems} />}
                 <FeedbackButton restaurantId={restaurant.id} />
-                {/* Modern tasarım her zaman koyu */}
-                {!isModernDesign && <ThemeToggle triggerClassName={barItemClass} label="Görünüm" />}
+                <ThemeToggle triggerClassName={barItemClass} label="Görünüm" />
             </div>
           </footer>
-          </div>
         </>
       )}
     </div>

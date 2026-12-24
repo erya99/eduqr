@@ -30,8 +30,8 @@ function ProductInfo({ product }: { product: Product }) {
 
   return (
     <>
-      {notice && <p className="mt-1.5 text-sm font-semibold text-[#ff9b8a]">{notice}</p>}
-      {details.length > 0 && <p className="mt-1.5 text-sm text-[#b5b5b5]">{details.join(" · ")}</p>}
+      {notice && <p className="mt-1.5 text-sm font-semibold text-[#a83a2a] dark:text-[#ff9b8a]">{notice}</p>}
+      {details.length > 0 && <p className="mt-1.5 text-sm text-[#6f5f51] dark:text-[#b8ada0]">{details.join(" · ")}</p>}
     </>
   );
 }
@@ -79,29 +79,24 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
     new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 0 }).format(price);
 
   return (
-    <div className="min-h-screen bg-[#0c0c0c] text-[#e5e5e5]">
+    <div className="min-h-screen bg-[#faf6ef] dark:bg-[#14110e] text-[#2e231b] dark:text-[#f5efe6]">
       
-      {/* --- BACKGROUND DEKORASYON --- */}
-      <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-0" 
-           style={{ backgroundImage: 'url("https://www.transparenttextures.com/patterns/stardust.png")' }}>
-      </div>
-
       {/* --- RESTORAN BAŞLIĞI --- */}
       <header className="relative pt-12 pb-6 px-6 text-center z-10">
-        <div className="inline-block border-b-2 border-[#d4af37]/30 pb-4 mb-2">
-          <h1 className="font-serif text-4xl md:text-5xl tracking-wider text-[#fcfcfc]">
+        <div className="mb-2">
+          <h1 className="font-serif text-4xl md:text-5xl tracking-wide">
             {restaurant.name}
           </h1>
         </div>
         {restaurant.description && (
-          <p className="font-sans text-[#a3a3a3] mt-2 font-light text-xs md:text-sm tracking-widest uppercase">
+          <p className="font-sans text-[#5a4a3d] dark:text-[#d6cdc2] mt-2 text-sm">
             {restaurant.description}
           </p>
         )}
       </header>
 
       {/* --- STICKY KATEGORİ BARI --- */}
-      <div className="sticky top-0 z-50 bg-[#0c0c0c]/95 backdrop-blur-md border-b border-[#333] shadow-lg">
+      <div className="sticky top-0 z-50 bg-[#faf6ef]/95 dark:bg-[#14110e]/95 backdrop-blur-md border-y border-[#dccfbd] dark:border-[#3a322a]">
         <div ref={barRef} className="flex overflow-x-auto py-4 px-4 gap-6 no-scrollbar justify-start md:justify-center">
           {categories.map((cat) => (
             <button
@@ -110,8 +105,8 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
               aria-current={activeCategory === cat.id ? "true" : undefined}
               className={`whitespace-nowrap font-serif text-lg tracking-wide transition-colors duration-300 ${
                 activeCategory === cat.id 
-                  ? "text-[#d4af37] border-b border-[#d4af37]" 
-                  : "text-[#b5b5b5] hover:text-white"
+                  ? "text-[var(--brand-text)] border-b-2 border-current" 
+                  : "text-[#6f5f51] dark:text-[#b8ada0] border-b-2 border-transparent"
               }`}
             >
               {cat.name}
@@ -125,17 +120,12 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
         {categories.map((category) => (
           <section key={category.id} id={`category-${category.id}`} className="mb-12 scroll-mt-32">
             
-            {/* Kategori Başlığı */}
-            <div className="flex items-center justify-center mb-6 gap-4">
-              <span className="h-[1px] w-8 md:w-16 bg-[#d4af37]/40"></span>
-              <h2 className="font-serif text-3xl text-[#d4af37] tracking-wide italic text-center">
-                {category.name}
-              </h2>
-              <span className="h-[1px] w-8 md:w-16 bg-[#d4af37]/40"></span>
-            </div>
+            <h2 className="mb-4 font-serif text-[27px] leading-tight text-[var(--brand-text)]">
+              {category.name}
+            </h2>
 
             {/* Ürün Listesi: ad solda, fiyat sağda */}
-            <div className="divide-y divide-[#262626]">
+            <div className="divide-y divide-[#e6ddcf] dark:divide-[#2e2720]">
               {category.products.filter(p => p.isAvailable).map((product) => {
                 const suggestions = suggestionsFor(product);
                 // Porsiyonlu üründe fiyatlar adın altında tek tek yazılır
@@ -146,9 +136,9 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
                 return (
                   <div key={product.id} className="py-5 font-sans leading-relaxed first:pt-0">
                     <div className="flex items-baseline justify-between gap-4">
-                      <h3 className="min-w-0 break-words font-serif text-xl text-white">{product.name}</h3>
+                      <h3 className="min-w-0 break-words font-serif text-xl font-medium">{product.name}</h3>
                       {portions.length === 0 && (
-                        <span className="whitespace-nowrap text-lg font-bold text-[#d4af37]">
+                        <span className="whitespace-nowrap text-lg font-medium">
                           {formatPrice(Number(product.price))}
                         </span>
                       )}
@@ -158,8 +148,8 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
                       <ul className="mt-1 space-y-1">
                         {portions.map((v) => (
                           <li key={v.id} className="flex items-baseline justify-between gap-4">
-                            <span className="min-w-0 break-words text-base text-[#d6d6d6]">{v.name}</span>
-                            <span className="whitespace-nowrap text-lg font-bold text-[#d4af37]">{formatPrice(Number(v.price))}</span>
+                            <span className="min-w-0 break-words text-base text-[#5a4a3d] dark:text-[#d6cdc2]">{v.name}</span>
+                            <span className="whitespace-nowrap text-lg font-medium">{formatPrice(Number(v.price))}</span>
                           </li>
                         ))}
                       </ul>
@@ -167,13 +157,13 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
 
                     {/* Eski açıklama, işletme içeriği onaylayana kadar gösterilir */}
                     {(product.ingredients || product.description) && (
-                      <p className="mt-1 text-sm text-[#d6d6d6]">{product.ingredients || product.description}</p>
+                      <p className="mt-1 text-sm text-[#5a4a3d] dark:text-[#d6cdc2]">{product.ingredients || product.description}</p>
                     )}
 
                     <ProductInfo product={product} />
 
                     {suggestions.length > 0 && (
-                      <p className="mt-1.5 text-sm text-[#d4af37]">
+                      <p className="mt-1.5 text-sm text-[var(--brand-text)]">
                         Yanına: {suggestions.map((p) => `${p.name} (${formatPrice(Number(p.price))})`).join(", ")}
                       </p>
                     )}
@@ -185,15 +175,10 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
         ))}
 
         {categories.length === 0 && (
-            <div className="text-center py-20 font-serif text-[#666] italic">
+            <div className="text-center py-20 font-serif text-[#6f5f51] dark:text-[#b8ada0]">
                 Menü hazırlanıyor...
             </div>
         )}
-      </div>
-
-      {/* --- FOOTER --- */}
-      <div className="text-center py-10 opacity-20 pb-20">
-        <span className="font-serif text-4xl text-[#d4af37]">~</span>
       </div>
 
       <style jsx global>{`

@@ -199,7 +199,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Sade (fotoğrafsız)</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Koyu zeminde yazılı liste.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Krem zeminde yazılı liste.</p>
             </div>
             {formData.template === 'modern' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />
