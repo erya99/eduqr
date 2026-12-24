@@ -18,19 +18,27 @@ import UploadWidget from "@/components/admin/UploadWidget";
 import Image from "next/image";
 import { toast } from "sonner";
 import { findCalories } from "@/lib/calories-db";
+import { ALLERGENS, LEGACY_SEA, PRODUCT_TAGS, splitLabels, type AllergenInfo } from "@/lib/allergens";
 
-// Alerjen Seçenekleri Sabiti
-const ALLERGEN_OPTIONS = [
-  { id: "gluten", label: "Gluten", icon: "🌾" },
-  { id: "dairy", label: "Süt/Laktoz", icon: "🥛" },
-  { id: "egg", label: "Yumurta", icon: "🥚" },
-  { id: "nuts", label: "Kuruyemiş", icon: "🥜" },
-  { id: "spicy", label: "Acı", icon: "🌶️" },
-  { id: "vegan", label: "Vegan", icon: "🌱" },
-  { id: "sea", label: "Deniz Ürünü", icon: "🐟" },
-];
+function OptionChip({ item, selected, onClick }: { item: AllergenInfo; selected: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border transition-all ${
+        selected
+          ? "bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-500"
+          : "bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+      }`}
+    >
+      <span>{item.icon}</span>
+      <span>{item.label}</span>
+    </button>
+  );
+}
 
-export default function ProductForm({ product, categories = [], products = [] }: { product?: any, categories?: any[], products?: any[] }) {
+export default function ProductForm({ product, categories = [], products = [], onCreated }: { product?: any, categories?: any[], products?: any[], onCreated?: () => void }) {
   const action = product ? updateProduct : createProduct;
   
   const [imageUrl, setImageUrl] = useState(product?.imageUrl || "");
@@ -41,8 +49,11 @@ export default function ProductForm({ product, categories = [], products = [] }:
   // --- Durum için State ---
   const [isAvailable, setIsAvailable] = useState(product?.isAvailable === false ? "false" : "true");
   
-  // --- Alerjenler için State ---
-  const [selectedAllergens, setSelectedAllergens] = useState<string[]>(product?.allergens || []);
+  // --- Alerjen ve etiketler için State ---
+  const initialLabels = splitLabels(product ?? {});
+  const [selectedAllergens, setSelectedAllergens] = useState<string[]>(initialLabels.allergens.map((a) => a.id));
+  const [selectedTags, setSelectedTags] = useState<string[]>(initialLabels.tags.map((t) => t.id));
+  const [allergensConfirmed, setAllergensConfirmed] = useState<boolean>(product?.allergensConfirmed ?? false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCrossSells, setSelectedCrossSells] = useState<string[]>(product?.crossSellIds || []);
@@ -71,14 +82,11 @@ export default function ProductForm({ product, categories = [], products = [] }:
     setVariants(newVariants);
   };
 
-  // --- ALERJEN SEÇİM FONKSİYONU ---
-  const toggleAllergen = (id: string) => {
-    if (selectedAllergens.includes(id)) {
-      setSelectedAllergens(selectedAllergens.filter(a => a !== id));
-    } else {
-      setSelectedAllergens([...selectedAllergens, id]);
-    }
-  };
+  // --- ALERJEN VE ETİKET SEÇİMİ ---
+  const toggle = (id: string) => (prev: string[]) =>
+    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+  const toggleAllergen = (id: string) => setSelectedAllergens(toggle(id));
+  const toggleTag = (id: string) => setSelectedTags(toggle(id));
 
   // --- RESİM YÜKLEME ---
   const handleUpload = (result: any) => {
@@ -100,6 +108,7 @@ export default function ProductForm({ product, categories = [], products = [] }:
             
             await action(formData);
             toast.success(product ? "Ürün güncellendi" : "Ürün oluşturuldu");
+            if (!product) onCreated?.();
         } catch (error) {
             console.error("Form Hatası:", error);
             toast.error("Bir hata oluştu.");
@@ -223,30 +232,71 @@ export default function ProductForm({ product, categories = [], products = [] }:
         <p className="text-[10px] text-gray-500 dark:text-gray-400">Boş bırakılırsa menüde gösterilmez.</p>
       </div>
 
-      {/* --- ALERJEN SEÇİMİ --- */}
+      {/* --- İÇİNDEKİLER --- */}
+      <div className="grid gap-2">
+        <Label htmlFor="ingredients" className="dark:text-gray-200">İçindekiler</Label>
+        <Textarea
+          id="ingredients"
+          name="ingredients"
+          defaultValue={product?.ingredients || ""}
+          placeholder="Örn: Dana kıyma, soğan, buğday unu, tuz, karabiber"
+          className="dark:bg-gray-900 dark:border-gray-700 dark:text-white"
+        />
+      </div>
+
+      {/* --- ALERJENLER --- */}
       <div className="grid gap-2 pt-2">
-        <Label className="dark:text-gray-200">Alerjenler & Etiketler</Label>
+        <Label className="dark:text-gray-200">Alerjenler</Label>
+        {selectedAllergens.includes(LEGACY_SEA.id) && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+            <span>Bu üründe eski &quot;Deniz Ürünü&quot; seçimi var. Aşağıdan balık, kabuklu veya yumuşakça seçip eskisini kaldırın.</span>
+            <Button type="button" size="sm" variant="outline" onClick={() => toggleAllergen(LEGACY_SEA.id)}>
+              Kaldır
+            </Button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
-          {ALLERGEN_OPTIONS.map((item) => {
-            const isSelected = selectedAllergens.includes(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => toggleAllergen(item.id)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border transition-all ${
-                  isSelected 
-                    ? "bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-500" 
-                    : "bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                }`}
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            )
-          })}
+          {ALLERGENS.map((item) => (
+            <OptionChip
+              key={item.id}
+              item={item}
+              selected={selectedAllergens.includes(item.id)}
+              onClick={() => toggleAllergen(item.id)}
+            />
+          ))}
         </div>
+        <label className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={allergensConfirmed}
+            onChange={(e) => setAllergensConfirmed(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-blue-600 shrink-0"
+          />
+          <span>
+            14 alerjeni kontrol ettim, bilgiler doğru.
+            <span className="block text-[10px] text-gray-500 dark:text-gray-400">
+              Onaylanmayan ürünler, menü asistanında &quot;glutensiz&quot; gibi aramalarda gösterilmez.
+            </span>
+          </span>
+        </label>
         <input type="hidden" name="allergens" value={JSON.stringify(selectedAllergens)} />
+        <input type="hidden" name="allergensConfirmed" value={String(allergensConfirmed)} />
+      </div>
+
+      {/* --- ETİKETLER --- */}
+      <div className="grid gap-2 pt-2">
+        <Label className="dark:text-gray-200">Etiketler</Label>
+        <div className="flex flex-wrap gap-2">
+          {PRODUCT_TAGS.map((item) => (
+            <OptionChip
+              key={item.id}
+              item={item}
+              selected={selectedTags.includes(item.id)}
+              onClick={() => toggleTag(item.id)}
+            />
+          ))}
+        </div>
+        <input type="hidden" name="tags" value={JSON.stringify(selectedTags)} />
       </div>
 
       {/* --- ÇAPRAZ SATIŞ --- */}

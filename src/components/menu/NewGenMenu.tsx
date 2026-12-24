@@ -240,6 +240,7 @@ export default function NewGenMenu({ restaurant, categories, wheelItems }: NewGe
       {/* --- ÇARK MODALI (DÜZELTİLDİ) --- */}
       {showWheel && (
          <SpinWheel 
+            restaurantId={restaurant.id}
             items={wheelItems} 
             initialOpen={true} // <-- Otomatik aç
             onClose={() => setShowWheel(false)} // <-- Kapatınca state'i güncelle

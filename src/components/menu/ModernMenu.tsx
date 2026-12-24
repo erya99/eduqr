@@ -2,22 +2,35 @@
 
 import { useState, useEffect } from "react";
 import { Category, Product, Restaurant } from "@prisma/client";
-// --- 1. ALERJEN HARİTASI (Verdiğin Liste) ---
-const ALLERGEN_MAP: Record<string, { label: string; icon: string }> = {
-  gluten: { label: "Gluten", icon: "🌾" },
-  dairy: { label: "Süt Ürünleri", icon: "🥛" },
-  egg: { label: "Yumurta", icon: "🥚" },
-  nuts: { label: "Kuruyemiş", icon: "🥜" },
-  spicy: { label: "Acı", icon: "🌶️" },
-  vegan: { label: "Vegan", icon: "🌱" },
-  sea: { label: "Deniz Ürünü", icon: "🐟" },
-  // Veritabanından gelebilecek farklı yazımlar için (Opsiyonel)
-  lac: { label: "Laktoz", icon: "🥛" }, 
-};
+import { splitLabels } from "@/lib/allergens";
 
 interface ModernMenuProps {
   restaurant: Restaurant;
   categories: (Category & { products: Product[] })[];
+}
+
+function ProductBadges({ product }: { product: Product }) {
+  const { allergens, tags } = splitLabels(product);
+  const badges = [
+    ...(product.calories != null ? [{ id: "calories", icon: "🔥", label: `${product.calories} kcal` }] : []),
+    ...allergens,
+    ...tags,
+  ];
+  if (badges.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap justify-center gap-2 mt-2">
+      {badges.map((badge) => (
+        <span
+          key={badge.id}
+          className="inline-flex items-center gap-1 px-3 py-1 border border-[#d4af37]/20 rounded-full text-[11px] text-[#ccc] font-sans font-medium tracking-wide bg-[#d4af37]/5"
+        >
+          <span className="text-base leading-none opacity-80">{badge.icon}</span>
+          <span>{badge.label}</span>
+        </span>
+      ))}
+    </div>
+  );
 }
 
 export default function ModernMenu({ restaurant, categories }: ModernMenuProps) {
@@ -135,35 +148,15 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
                     </p>
                   )}
 
-                  {/* --- DÜZELTİLEN KISIM: ALERJENLER --- */}
-                  {product.allergens && product.allergens.length > 0 && (
-                    <div className="flex flex-wrap justify-center gap-2 mt-2">
-                      {product.allergens.map((allergenKey, index) => {
-                        // Veritabanından "Dairy", "dairy" veya "DAIRY" gelebilir, küçültüp bakıyoruz.
-                        const mapData = ALLERGEN_MAP[allergenKey.toLowerCase()];
-                        
-                        // Eğer map'te varsa ikonlu hali, yoksa raw hali
-                        return (
-                          <span 
-                            key={index} 
-                            className="inline-flex items-center gap-1 px-3 py-1 border border-[#d4af37]/20 rounded-full text-[11px] text-[#ccc] font-sans font-medium tracking-wide bg-[#d4af37]/5 hover:bg-[#d4af37]/10 transition-colors cursor-default"
-                            title="Alerjen Uyarısı"
-                          >
-                            {mapData ? (
-                              <>
-                                <span className="text-base leading-none opacity-80">{mapData.icon}</span>
-                                <span>{mapData.label}</span>
-                              </>
-                            ) : (
-                              // Map'te karşılığı yoksa olduğu gibi yazsın ama stil korunsun
-                              allergenKey.toUpperCase()
-                            )}
-                          </span>
-                        );
-                      })}
-                    </div>
+                  {product.ingredients && (
+                    <p className="font-sans text-[#888] text-xs leading-relaxed max-w-sm mx-auto mb-3">
+                      İçindekiler: {product.ingredients}
+                    </p>
                   )}
-                  
+
+                  {/* Kalori, alerjen ve etiketler */}
+                  <ProductBadges product={product} />
+
                   {/* Ayırıcı Nokta */}
                   <div className="w-1 h-1 bg-[#333] rounded-full mt-8 opacity-50 group-last:hidden"></div>
                 </div>

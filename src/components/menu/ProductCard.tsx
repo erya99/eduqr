@@ -8,16 +8,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-
-const ALLERGEN_MAP: Record<string, { label: string; icon: string }> = {
-  gluten: { label: "Gluten", icon: "🌾" },
-  dairy: { label: "Süt Ürünleri", icon: "🥛" },
-  egg: { label: "Yumurta", icon: "🥚" },
-  nuts: { label: "Kuruyemiş", icon: "🥜" },
-  spicy: { label: "Acı", icon: "🌶️" },
-  vegan: { label: "Vegan", icon: "🌱" },
-  sea: { label: "Deniz Ürünü", icon: "🐟" },
-};
+import { splitLabels } from "@/lib/allergens";
 
 interface CrossSellProduct {
   id: string;
@@ -32,7 +23,10 @@ interface ProductCardProps {
   price: number;
   imageUrl?: string | null;
   variants?: { name: string; price: number }[];
+  ingredients?: string | null;
   allergens?: string[];
+  allergensConfirmed?: boolean;
+  tags?: string[];
   priceLabel?: string | null;
   calories?: number | null;
   crossSellIds?: string[];
@@ -45,7 +39,10 @@ export default function ProductCard({
   price,
   imageUrl,
   variants = [],
+  ingredients,
   allergens = [],
+  allergensConfirmed = false,
+  tags = [],
   priceLabel,
   calories,
   crossSellIds = [],
@@ -53,6 +50,8 @@ export default function ProductCard({
 }: ProductCardProps) {
   const crossSellProducts = allProducts.filter((p) => crossSellIds.includes(p.id));
   const [open, setOpen] = useState(false);
+  const labels = splitLabels({ allergens, tags });
+  const hasBadges = calories != null || labels.allergens.length > 0 || labels.tags.length > 0;
   const hasVariants = variants && variants.length > 0;
 
   const fmt = (p: number) =>
@@ -100,26 +99,31 @@ export default function ProductCard({
             )}
 
             {/* Kalori + Alerjen */}
-            {(allergens.length > 0 || calories) && (
+            {hasBadges && (
               <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                {calories && (
+                {calories != null && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-xs text-gray-500 border border-gray-200 dark:border-gray-700">
                     🔥 {calories} kcal
                   </span>
                 )}
-                {allergens.map((alg) => {
-                  const info = ALLERGEN_MAP[alg];
-                  if (!info) return null;
-                  return (
-                    <span
-                      key={alg}
-                      title={info.label}
-                      className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-50 border border-orange-100 text-sm dark:bg-orange-900/20 dark:border-orange-800"
-                    >
-                      {info.icon}
-                    </span>
-                  );
-                })}
+                {labels.allergens.map((info) => (
+                  <span
+                    key={info.id}
+                    title={info.label}
+                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-50 border border-orange-100 text-sm dark:bg-orange-900/20 dark:border-orange-800"
+                  >
+                    {info.icon}
+                  </span>
+                ))}
+                {labels.tags.map((info) => (
+                  <span
+                    key={info.id}
+                    title={info.label}
+                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-50 border border-green-100 text-sm dark:bg-green-900/20 dark:border-green-800"
+                  >
+                    {info.icon}
+                  </span>
+                ))}
               </div>
             )}
           </div>
@@ -152,25 +156,29 @@ export default function ProductCard({
               </DrawerHeader>
 
               {/* Kalori + Alerjenler */}
-              {(calories || allergens.length > 0) && (
+              {hasBadges && (
                 <div className="flex flex-wrap gap-2 mb-4">
-                  {calories && (
+                  {calories != null && (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-300">
                       🔥 {calories} kcal
                     </span>
                   )}
-                  {allergens.map((alg) => {
-                    const info = ALLERGEN_MAP[alg];
-                    if (!info) return null;
-                    return (
-                      <span
-                        key={alg}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-50 border border-orange-100 text-sm text-orange-700 dark:bg-orange-900/20 dark:text-orange-300"
-                      >
-                        {info.icon} {info.label}
-                      </span>
-                    );
-                  })}
+                  {labels.tags.map((info) => (
+                    <span
+                      key={info.id}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-50 border border-green-100 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-300"
+                    >
+                      {info.icon} {info.label}
+                    </span>
+                  ))}
+                  {labels.allergens.map((info) => (
+                    <span
+                      key={info.id}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-50 border border-orange-100 text-sm text-orange-700 dark:bg-orange-900/20 dark:text-orange-300"
+                    >
+                      {info.icon} {info.label}
+                    </span>
+                  ))}
                 </div>
               )}
 
@@ -178,6 +186,18 @@ export default function ProductCard({
               {description && (
                 <p className="text-gray-500 dark:text-gray-400 text-sm mb-4 leading-relaxed">
                   {description}
+                </p>
+              )}
+
+              {/* İçindekiler ve alerjen beyanı */}
+              {ingredients && (
+                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 leading-relaxed">
+                  <span className="font-semibold">İçindekiler:</span> {ingredients}
+                </p>
+              )}
+              {allergensConfirmed && labels.allergens.length === 0 && (
+                <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                  İşletme bu ürün için alerjen bildirmedi.
                 </p>
               )}
 

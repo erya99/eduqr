@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Gift, X, PartyPopper, Lock } from "lucide-react";
-import { createCoupon } from "@/actions/wheel-actions";
+import { spinWheel } from "@/actions/wheel-actions";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
+import { formatDate } from "@/lib/dates";
 
 const WHEEL_COLORS = [
   "#F59E0B", "#EC4899", "#8B5CF6", "#3B82F6", 
@@ -20,6 +21,7 @@ interface WheelItem {
 }
 
 interface SpinWheelProps {
+  restaurantId: string;
   items: WheelItem[];
   initialOpen?: boolean;
   onClose?: () => void;
@@ -28,22 +30,34 @@ interface SpinWheelProps {
 // 24 Saatlik Süre (Milisaniye cinsinden)
 // 24 saat * 60 dakika * 60 saniye * 1000 milisaniye
 const COOLDOWN_TIME = 24 * 60 * 60 * 1000; 
-const STORAGE_KEY = "wheel_last_spin_time_v1"; // Anahtar ismini değiştirdik ki eski kayıtlar sıfırlansın
 
-export default function SpinWheel({ items, initialOpen = false, onClose }: SpinWheelProps) {
+// Son çevirme ve kazanılan kupon, restoran başına cihazda saklanır
+type SavedSpin = { at: number; code: string; label: string; expiresAt: number };
+const storageKey = (restaurantId: string) => `wheel_spin_v2_${restaurantId}`;
+
+function readSpin(restaurantId: string): SavedSpin | null {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey(restaurantId)) || "null");
+  } catch {
+    return null;
+  }
+}
+
+export default function SpinWheel({ restaurantId, items, initialOpen = false, onClose }: SpinWheelProps) {
   const [isOpen, setIsOpen] = useState(initialOpen);
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
-  const [wonItem, setWonItem] = useState<WheelItem | null>(null);
+  const [coupon, setCoupon] = useState<SavedSpin | null>(null);
   const [hasSpun, setHasSpun] = useState(false);
   const [remainingTime, setRemainingTime] = useState<string>("");
 
   useEffect(() => {
     // Sayfa yüklendiğinde son çevirme zamanını kontrol et
-    const lastSpinTime = localStorage.getItem(STORAGE_KEY);
-    
-    if (lastSpinTime) {
-      const timeDiff = Date.now() - parseInt(lastSpinTime);
+    const saved = readSpin(restaurantId);
+
+    if (saved) {
+      const timeDiff = Date.now() - saved.at;
+      if (saved.expiresAt > Date.now()) setCoupon(saved);
       
       // Eğer 24 saat geçmediyse "Çevirdi" olarak işaretle
       if (timeDiff < COOLDOWN_TIME) {
@@ -59,7 +73,7 @@ export default function SpinWheel({ items, initialOpen = false, onClose }: SpinW
         setHasSpun(false);
       }
     }
-  }, []);
+  }, [restaurantId]);
 
   useEffect(() => {
     if (initialOpen) setIsOpen(true);
@@ -75,52 +89,46 @@ export default function SpinWheel({ items, initialOpen = false, onClose }: SpinW
 
     setIsSpinning(true);
 
-    const totalProb = items.reduce((acc, item) => acc + item.percentage, 0);
-    let random = Math.random() * totalProb;
-    let selectedItem = items[items.length - 1];
-
-    for (const item of items) {
-      if (random < item.percentage) {
-        selectedItem = item;
-        break;
-      }
-      random -= item.percentage;
+    let won: Awaited<ReturnType<typeof spinWheel>> = null;
+    try {
+      won = await spinWheel(restaurantId);
+    } catch (error) {
+      console.error("Çark çevrilemedi", error);
+    }
+    const itemIndex = items.findIndex((i) => i.id === won?.itemId);
+    if (!won || itemIndex === -1) {
+      setIsSpinning(false);
+      toast.error("Çark şu an çevrilemiyor. Sayfayı yenileyip tekrar deneyin.");
+      return;
     }
 
+    // Animasyon bitmeden sayfa kapansa da kupon kaybolmasın
+    const { code, label, expiresAt } = won;
+    const saved: SavedSpin = { at: Date.now(), code, label, expiresAt };
+    localStorage.setItem(storageKey(restaurantId), JSON.stringify(saved));
+
     const sliceAngle = 360 / items.length;
-    const itemIndex = items.findIndex((i) => i.id === selectedItem.id);
     const spinCount = 5;
     const targetRotation = rotation + (spinCount * 360) + (360 - (itemIndex * sliceAngle)) - (sliceAngle / 2);
 
     setRotation(targetRotation);
 
-    setTimeout(async () => {
-      setWonItem(selectedItem);
+    setTimeout(() => {
+      setCoupon(saved);
       setIsSpinning(false);
       setHasSpun(true);
-      
-      // ŞU ANKİ ZAMANI KAYDET (Date.now())
-      localStorage.setItem(STORAGE_KEY, Date.now().toString());
-      
       confetti({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 }
       });
-
-      try {
-        await createCoupon(selectedItem.id);
-        toast.success("Tebrikler! Ödül kazandınız.");
-      } catch (error) {
-        console.error("Kupon oluşturulamadı", error);
-      }
     }, 5000);
   };
 
   if (items.length === 0) return null;
 
-  // Çevirme hakkı yoksa ve modal kapalıysa butonu gizle
-  if (hasSpun && !isOpen) return null;
+  // Çevirme hakkı ve geçerli kuponu yoksa butonu gizle
+  if (hasSpun && !coupon && !isOpen) return null;
 
   const sliceAngle = 360 / items.length;
   const gradientString = `conic-gradient(${items
@@ -133,7 +141,7 @@ export default function SpinWheel({ items, initialOpen = false, onClose }: SpinW
   return (
     <>
       {/* 1. Tetikleyici Buton */}
-      {!hasSpun && !isOpen && !initialOpen && (
+      {!isOpen && !initialOpen && (
         <motion.button
           onClick={() => setIsOpen(true)}
           initial={{ scale: 0 }}
@@ -147,9 +155,11 @@ export default function SpinWheel({ items, initialOpen = false, onClose }: SpinW
           >
             <Gift size={32} strokeWidth={1.5} />
           </motion.div>
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-white animate-bounce">
-            1
-          </span>
+          {!hasSpun && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-white animate-bounce">
+              1
+            </span>
+          )}
         </motion.button>
       )}
 
@@ -245,7 +255,7 @@ export default function SpinWheel({ items, initialOpen = false, onClose }: SpinW
               </div>
 
               {/* Mesaj Alanı */}
-              {wonItem ? (
+              {coupon && !isSpinning ? (
                 <motion.div
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
@@ -256,7 +266,13 @@ export default function SpinWheel({ items, initialOpen = false, onClose }: SpinW
                     <span>Tebrikler!</span>
                   </div>
                   <p className="text-gray-800 dark:text-gray-200 font-medium">
-                    "{wonItem.label}" kazandınız!
+                    &quot;{coupon.label}&quot; kazandınız!
+                  </p>
+                  <p className="my-2 rounded-lg border-2 border-dashed border-green-400 bg-white py-2 font-mono text-2xl font-bold tracking-[0.3em] text-gray-900">
+                    {coupon.code}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Bu kodu personele gösterin. Son gün: {formatDate(new Date(coupon.expiresAt))}
                   </p>
                 </motion.div>
               ) : hasSpun && !isSpinning ? (

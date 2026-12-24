@@ -7,12 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Image as ImageIcon, Download, ExternalLink, Gift, Trash2, Eye, EyeOff, Printer } from "lucide-react"; // İkonlar güncellendi
+import CouponManager from "@/components/admin/CouponManager";
 import QRCodeCard from "@/components/admin/QRCodeCard";
 import { createWheelItem, deleteWheelItem, toggleWheelItemStatus } from "@/actions/wheel-actions";
 
 const prisma = new PrismaClient();
 
-export default async function MarketingPage() {
+export default async function MarketingPage({ searchParams }: { searchParams: Promise<{ kupon?: string }> }) {
   const user = await currentUser();
   if (!user) return redirect("/sign-in");
 
@@ -28,6 +29,14 @@ export default async function MarketingPage() {
   if (!restaurant) return <div>Önce restoran oluşturun.</div>;
 
   const items = restaurant.wheelItems;
+
+  const { kupon } = await searchParams;
+  const couponQuery = typeof kupon === "string" ? kupon.trim().toUpperCase() : "";
+  const coupons = await prisma.coupon.findMany({
+    where: { restaurantId: restaurant.id, ...(couponQuery && { code: couponQuery }) },
+    orderBy: { createdAt: "desc" },
+    take: 50
+  });
 
   return (
     <div className="space-y-8 p-4 animate-in fade-in duration-500">
@@ -166,6 +175,8 @@ export default async function MarketingPage() {
             </CardContent>
             </Card>
         </div>
+
+        <CouponManager coupons={coupons} query={couponQuery} />
       </div>
     </div>
   );

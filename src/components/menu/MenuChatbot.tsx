@@ -129,7 +129,7 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
                               {p.categoryName && (
                                 <p className="text-[10px] text-gray-400 truncate">{p.categoryName}</p>
                               )}
-                              {p.calories && (
+                              {p.calories != null && (
                                 <p className="text-[10px] text-gray-400">🔥 {p.calories} kcal</p>
                               )}
                             </div>

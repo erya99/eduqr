@@ -32,7 +32,7 @@ export default function CookiesPage() {
           ["eduqr_oauth", "EduQR", "Google ile giriş sırasında güvenlik doğrulaması (CSRF/PKCE) için kullanılır", "10 dakika"],
           ["cookieNotice_v2 (localStorage)", "EduQR", "Çerez bilgilendirmesini gördüğünüzü hatırlar", "Siz silene kadar"],
           ["theme (localStorage)", "EduQR", "Açık/koyu tema tercihini hatırlar", "Siz silene kadar"],
-          ["Çark çevirme zamanı (localStorage)", "EduQR", "Menüdeki ödül çarkının kısa sürede tekrar çevrilmesini engeller", "Siz silene kadar"],
+          ["Çark çevirme zamanı ve kupon (localStorage)", "EduQR", "Menüdeki ödül çarkının kısa sürede tekrar çevrilmesini engeller ve kazandığınız kuponu gösterir", "Siz silene kadar"],
         ]}
       />
       <P>

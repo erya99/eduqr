@@ -1,8 +1,9 @@
 "use server";
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requireOwnRestaurant } from "@/lib/owner";
+import { COUPON_DAYS, pickWeighted, randomCode } from "@/lib/coupons";
 
 const prisma = new PrismaClient();
 
@@ -61,11 +62,41 @@ export async function getWheelItems(slug: string) {
   return restaurant?.wheelItems || [];
 }
 
-// 5. Kupon Oluştur (YENİ EKLENDİ - Hata Çözümü İçin)
-export async function createCoupon(wheelItemId: string) {
-  // Şimdilik sadece logluyoruz. 
-  // İleride veritabanına 'Coupon' modeli eklersek burayı güncelleriz.
-  console.log("Kupon Kazanıldı! Ödül ID:", wheelItemId);
-  
-  return { success: true };
+// 5. Çarkı Çevir: ödülü sunucu seçer ve kupon oluşturur
+export async function spinWheel(restaurantId: string) {
+  const items = await prisma.wheelItem.findMany({
+    where: { restaurantId, isActive: true, restaurant: { isActive: true } },
+  });
+  const item = pickWeighted(items);
+  if (!item) return null;
+
+  const expiresAt = new Date(Date.now() + COUPON_DAYS * 24 * 60 * 60 * 1000);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const { code } = await prisma.coupon.create({
+        data: { restaurantId, label: item.label, code: randomCode(), expiresAt },
+      });
+      return { itemId: item.id, code, label: item.label, expiresAt: expiresAt.getTime() };
+    } catch (error) {
+      // Aynı kod bu restoranda varsa yenisini dene
+      const isDuplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+      if (!isDuplicate) throw error;
+    }
+  }
+  throw new Error("Kupon kodu üretilemedi");
+}
+
+// 6. Kuponu Kullanıldı İşaretle / Geri Al
+export async function setCouponUsed(couponId: string, used: boolean) {
+  const restaurant = await requireOwnRestaurant();
+  const { count } = await prisma.coupon.updateMany({
+    where: used
+      ? { id: couponId, restaurantId: restaurant.id, usedAt: null, expiresAt: { gt: new Date() } }
+      : { id: couponId, restaurantId: restaurant.id },
+    data: { usedAt: used ? new Date() : null },
+  });
+  revalidatePath("/admin/marketing");
+  return count > 0
+    ? { success: true as const }
+    : { success: false as const, error: "Bu kupon kullanılmış, süresi dolmuş ya da bulunamadı." };
 }

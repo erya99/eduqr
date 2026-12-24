@@ -1,10 +1,15 @@
+import { splitLabels } from "@/lib/allergens";
+
 export interface FilterableProduct {
   id: string;
   name: string;
   description?: string | null;
   price: number;
   imageUrl?: string | null;
+  ingredients?: string | null;
   allergens?: string[];
+  allergensConfirmed?: boolean;
+  tags?: string[];
   calories?: number | null;
   categoryName?: string;
   priceLabel?: string | null;
@@ -15,24 +20,45 @@ export interface FilterResult {
   message: string;
 }
 
-const ALLERGEN_KEYWORDS: Record<string, { allergenId: string; exclude: boolean }> = {
-  "glutensiz": { allergenId: "gluten", exclude: true },
-  "gluten yok": { allergenId: "gluten", exclude: true },
-  "gluten içermez": { allergenId: "gluten", exclude: true },
-  "sütsüz": { allergenId: "dairy", exclude: true },
-  "laktozsuz": { allergenId: "dairy", exclude: true },
-  "vegan": { allergenId: "vegan", exclude: false },
-  "vejetaryen": { allergenId: "vegan", exclude: false },
-  "acısız": { allergenId: "spicy", exclude: true },
-  "acı değil": { allergenId: "spicy", exclude: true },
-  "acı yok": { allergenId: "spicy", exclude: true },
-  "acılı": { allergenId: "spicy", exclude: false },
-  "yumurtasız": { allergenId: "egg", exclude: true },
-  "deniz ürünü": { allergenId: "sea", exclude: false },
-  "balık": { allergenId: "sea", exclude: false },
-  "fındıksız": { allergenId: "nuts", exclude: true },
-  "kuruyemişsiz": { allergenId: "nuts", exclude: true },
+type LabelRule =
+  | { kind: "without"; ids: string[] } // alerjeni içermeyenler: yalnızca onaylı ürünler
+  | { kind: "with"; ids: string[] }
+  | { kind: "withoutTag"; id: string };
+
+const LABEL_KEYWORDS: Record<string, LabelRule> = {
+  "glutensiz": { kind: "without", ids: ["gluten"] },
+  "gluten yok": { kind: "without", ids: ["gluten"] },
+  "gluten içermez": { kind: "without", ids: ["gluten"] },
+  "sütsüz": { kind: "without", ids: ["dairy"] },
+  "laktozsuz": { kind: "without", ids: ["dairy"] },
+  "yumurtasız": { kind: "without", ids: ["egg"] },
+  "yer fıstıksız": { kind: "without", ids: ["peanuts"] },
+  "fıstıksız": { kind: "without", ids: ["peanuts", "nuts"] },
+  "fındıksız": { kind: "without", ids: ["nuts"] },
+  "kuruyemişsiz": { kind: "without", ids: ["nuts", "peanuts"] },
+  "soyasız": { kind: "without", ids: ["soy"] },
+  "susamsız": { kind: "without", ids: ["sesame"] },
+  "hardalsız": { kind: "without", ids: ["mustard"] },
+  "balıksız": { kind: "without", ids: ["fish", "sea"] },
+  "deniz ürünsüz": { kind: "without", ids: ["fish", "crustaceans", "molluscs", "sea"] },
+  "vegan": { kind: "with", ids: ["vegan"] },
+  "vejetaryen": { kind: "with", ids: ["vegan"] },
+  "acısız": { kind: "withoutTag", id: "spicy" },
+  "acı değil": { kind: "withoutTag", id: "spicy" },
+  "acı yok": { kind: "withoutTag", id: "spicy" },
+  "acılı": { kind: "with", ids: ["spicy"] },
+  "deniz ürünü": { kind: "with", ids: ["fish", "crustaceans", "molluscs", "sea"] },
+  "balık": { kind: "with", ids: ["fish", "sea"] },
 };
+
+function matchesRule(p: FilterableProduct, rule: LabelRule): boolean {
+  const { allergens, tags } = splitLabels(p);
+  const ids = [...allergens, ...tags].map((l) => l.id);
+  if (rule.kind === "with") return rule.ids.some((id) => ids.includes(id));
+  if (rule.kind === "withoutTag") return !ids.includes(rule.id);
+  // Bilgisi girilmemiş ürün "içermiyor" sayılmaz
+  return p.allergensConfirmed === true && !rule.ids.some((id) => ids.includes(id));
+}
 
 function normalize(text: string): string {
   return text
@@ -103,7 +129,7 @@ export function filterMenu(query: string, products: FilterableProduct[]): Filter
   const calorieLowMatch = q.match(/(\d+)\s*(kalori|kcal)?\s*(alt[iı]|az|dusuk|düşük)/);
   if (calorieLowMatch || q.includes("dusuk kalori") || q.includes("düşük kalori") || q.includes("az kalori") || q.includes("hafif")) {
     const limit = calorieLowMatch ? parseInt(calorieLowMatch[1]) : 300;
-    const filtered = products.filter((p) => p.calories && p.calories <= limit);
+    const filtered = products.filter((p) => p.calories != null && p.calories <= limit);
     return {
       products: filtered,
       message: filtered.length > 0
@@ -113,13 +139,18 @@ export function filterMenu(query: string, products: FilterableProduct[]): Filter
   }
 
   // --- Alerjen filtresi ---
-  for (const [keyword, rule] of Object.entries(ALLERGEN_KEYWORDS)) {
+  for (const [keyword, rule] of Object.entries(LABEL_KEYWORDS)) {
     if (q.includes(normalize(keyword))) {
-      const filtered = rule.exclude
-        ? products.filter((p) => !p.allergens?.includes(rule.allergenId))
-        : products.filter((p) => p.allergens?.includes(rule.allergenId));
-
-      const label = rule.exclude ? `${keyword} ürünler` : `${keyword} ürünler`;
+      const filtered = products.filter((p) => matchesRule(p, rule));
+      const label = `${keyword} ürünler`;
+      if (rule.kind === "without") {
+        return {
+          products: filtered,
+          message: filtered.length > 0
+            ? `İşletmenin bildirdiği bilgilere göre ${filtered.length} ürün buldum. Alerjiniz varsa lütfen personele de danışın:`
+            : `Alerjen bilgisi onaylanmış ${label} bulunamadı. Lütfen personele danışın.`,
+        };
+      }
       return {
         products: filtered,
         message: filtered.length > 0
@@ -135,7 +166,8 @@ export function filterMenu(query: string, products: FilterableProduct[]): Filter
     const name = normalize(p.name);
     const desc = normalize(p.description || "");
     const cat = normalize(p.categoryName || "");
-    return name.includes(qNorm) || desc.includes(qNorm) || cat.includes(qNorm);
+    const ingredients = normalize(p.ingredients || "");
+    return [name, desc, cat, ingredients].some((text) => text.includes(qNorm));
   });
 
   if (filtered.length > 0) {

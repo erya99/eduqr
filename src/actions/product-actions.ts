@@ -4,11 +4,27 @@ import { PrismaClient } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/auth";
 import { requireOwnRestaurant } from "@/lib/owner";
+import { splitLabels } from "@/lib/allergens";
 
 const prisma = new PrismaClient();
 
 // Yardımcı Tip
 type VariantInput = { name: string; price: number };
+
+// Bildirim alanlarını formdan okur; tanınmayan alerjen ve etiketler kaydedilmez
+function readDisclosure(formData: FormData) {
+  const list = (key: string): string[] => JSON.parse((formData.get(key) as string) || "[]");
+  const labels = splitLabels({ allergens: list("allergens"), tags: list("tags") });
+  const calories = parseInt(formData.get("calories") as string);
+
+  return {
+    ingredients: (formData.get("ingredients") as string | null)?.trim() || null,
+    allergens: labels.allergens.map((a) => a.id),
+    tags: labels.tags.map((t) => t.id),
+    allergensConfirmed: formData.get("allergensConfirmed") === "true",
+    calories: Number.isNaN(calories) ? null : calories,
+  };
+}
 
 // --- 1. ÜRÜN SIRALAMA GÜNCELLEME ---
 export async function reorderProducts(items: { id: string; order: number }[]) {
@@ -51,12 +67,7 @@ export async function createProduct(formData: FormData) {
   const variantsJson = formData.get("variants") as string;
   const variants: VariantInput[] = variantsJson ? JSON.parse(variantsJson) : [];
 
-  // Alerjen verisini al ve parse et
-  const allergensJson = formData.get("allergens") as string;
-  const allergens: string[] = allergensJson ? JSON.parse(allergensJson) : [];
-
-  const caloriesRaw = formData.get("calories") as string;
-  const calories = caloriesRaw ? parseInt(caloriesRaw) : null;
+  const disclosure = readDisclosure(formData);
 
   const crossSellJson = formData.get("crossSellIds") as string;
   const crossSellIds: string[] = crossSellJson ? JSON.parse(crossSellJson) : [];
@@ -88,8 +99,7 @@ export async function createProduct(formData: FormData) {
       priceLabel: priceLabel || "Standart", // 👈 EKLENDİ
       categoryId: category.id,
       isAvailable: isAvailable,
-      allergens: allergens,
-      calories: calories,
+      ...disclosure,
       crossSellIds: crossSellIds,
       order: newOrder,
       variants: {
@@ -137,12 +147,7 @@ export async function updateProduct(formData: FormData) {
   const variantsJson = formData.get("variants") as string;
   const variants: VariantInput[] = variantsJson ? JSON.parse(variantsJson) : [];
 
-  // Alerjen verisini al ve parse et
-  const allergensJson = formData.get("allergens") as string;
-  const allergens: string[] = allergensJson ? JSON.parse(allergensJson) : [];
-
-  const caloriesRaw = formData.get("calories") as string;
-  const calories = caloriesRaw ? parseInt(caloriesRaw) : null;
+  const disclosure = readDisclosure(formData);
 
   const crossSellJson = formData.get("crossSellIds") as string;
   const crossSellIds: string[] = crossSellJson ? JSON.parse(crossSellJson) : [];
@@ -172,8 +177,7 @@ export async function updateProduct(formData: FormData) {
           priceLabel: priceLabel || "Standart", // 👈 EKLENDİ
           categoryId: category.id,
           isAvailable: isAvailable,
-          allergens: allergens,
-          calories: calories,
+          ...disclosure,
           crossSellIds: crossSellIds,
           variants: {
             create: variants.map(v => ({
@@ -188,7 +192,18 @@ export async function updateProduct(formData: FormData) {
   revalidatePath("/admin/products");
 }
 
-// --- 4. ÜRÜN SİLME ---
+// --- 4. HIZLI AKTİF/PASİF ---
+export async function setProductAvailability(productId: string, isAvailable: boolean) {
+  const restaurant = await requireOwnRestaurant();
+  const { count } = await prisma.product.updateMany({
+    where: { id: productId, category: { restaurantId: restaurant.id } },
+    data: { isAvailable }
+  });
+  if (count === 0) throw new Error("Yetkisiz işlem");
+  revalidatePath("/admin/products");
+}
+
+// --- 5. ÜRÜN SİLME ---
 export async function deleteProduct(formData: FormData) {
     const restaurant = await requireOwnRestaurant();
     const productId = formData.get("id") as string;

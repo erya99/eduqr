@@ -31,7 +31,8 @@ export async function startSubscription(data: {
   const { billing, planType } = data;
 
   // 1. Fiyat ve Sepet İsmini Belirle
-  const { price: priceAmount, basketName } = planType === "yearly" ? PLANS.yearly : PLANS.monthly;
+  const plan = planType === "yearly" ? "yearly" : "monthly";
+  const { price: priceAmount, basketName } = PLANS[plan];
 
   // 2. Ödeme Parametrelerini Hazırla
   const merchant_id = process.env.PAYTR_MERCHANT_ID!;
@@ -79,6 +80,7 @@ export async function startSubscription(data: {
       merchantOid: merchant_oid,
       amount: priceAmount, // Veritabanına 300 veya 3000 olarak kaydediyoruz
       status: "pending",
+      planType: plan,
       restaurantId: restaurant.id
     }
   });

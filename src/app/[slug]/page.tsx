@@ -77,8 +77,11 @@ export default async function MenuPage({ params, searchParams }: Props) {
       price: Number(p.price),
       imageUrl: p.imageUrl,
       description: p.description,
+      ingredients: p.ingredients,
       allergens: p.allergens || [],
-      calories: p.calories || null,
+      allergensConfirmed: p.allergensConfirmed,
+      tags: p.tags || [],
+      calories: p.calories,
       priceLabel: p.priceLabel,
       categoryName: c.name,
     }))
@@ -112,7 +115,7 @@ export default async function MenuPage({ params, searchParams }: Props) {
           {/* Yeni Nesil Tasarımda bu global butonları gizliyoruz çünkü kendi içinde var */}
           {!isNewGenDesign && (
              <>
-                <SpinWheel items={wheelItems} />
+                <SpinWheel restaurantId={restaurant.id} items={wheelItems} />
                 <FloatingReviewBtn url={restaurant.googlePlaceUrl} />
                 <MenuChatbot products={allProductsFull} />
              </>
