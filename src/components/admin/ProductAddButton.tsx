@@ -9,10 +9,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useState } from "react";
 import ProductForm from "./ProductForm";
 
 // categories prop'unu karşılıyoruz
 export default function ProductAddButton({ categories, products = [] }: { categories: any[], products?: any[] }) {
+  // Her kayıttan sonra form sıfırlanır; alerjen seçimi ve onayı sonraki ürüne taşınmaz
+  const [formKey, setFormKey] = useState(0);
+
   return (
     <Sheet modal={false}>
       <SheetTrigger asChild>
@@ -22,7 +26,7 @@ export default function ProductAddButton({ categories, products = [] }: { catego
       </SheetTrigger>
       
       <SheetContent 
-        className="overflow-y-auto" 
+        className="w-full overflow-y-auto sm:max-w-md" 
         onInteractOutside={(e) => e.preventDefault()}
       >
         <SheetHeader>
@@ -30,7 +34,7 @@ export default function ProductAddButton({ categories, products = [] }: { catego
         </SheetHeader>
         <div className="mt-4">
           {/* Listeyi Forma iletiyoruz */}
-          <ProductForm categories={categories} products={products} />
+          <ProductForm key={formKey} categories={categories} products={products} onCreated={() => setFormKey((k) => k + 1)} />
         </div>
       </SheetContent>
     </Sheet>

@@ -2,11 +2,14 @@ import ProductAddButton from "@/components/admin/ProductAddButton";
 import { PrismaClient } from "@prisma/client";
 import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import PriceUndoBanner from "@/components/admin/PriceUndoBanner";
+import { formatDateTime } from "@/lib/dates";
 import SortableProductList from "@/components/admin/SortableProductList"; // <-- BU İMPORT ÖNEMLİ
 
 const prisma = new PrismaClient();
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ durum?: string }> }) {
+  const { durum } = await searchParams;
   const user = await currentUser();
   if (!user) return <div>Giriş yapınız...</div>;
 
@@ -43,6 +46,11 @@ export default async function AdminProductsPage() {
     orderBy: { order: 'asc' } // <-- ÖNEMLİ: order'a göre sırala
   });
 
+  const lastPriceBatch = await prisma.priceBatch.findFirst({
+    where: { restaurantId: restaurant.id, revertedAt: null },
+    orderBy: { createdAt: "desc" }
+  });
+
   // 3. Veriyi düzenle (Decimal -> Number çevrimi)
   const products = rawProducts.map((product) => ({
     ...product,
@@ -61,8 +69,20 @@ export default async function AdminProductsPage() {
         <ProductAddButton categories={categories} products={products} />
       </div>
 
+      {lastPriceBatch && (
+        <PriceUndoBanner
+          batchId={lastPriceBatch.id}
+          summary={lastPriceBatch.summary}
+          date={formatDateTime(lastPriceBatch.createdAt)}
+        />
+      )}
+
       {/* ESKİ <Table> KODLARINI SİLDİK VE BUNU EKLEDİK: */}
-      <SortableProductList products={products} categories={categories} />
+      <SortableProductList
+        products={products}
+        categories={categories}
+        initialStatus={durum === "eksik" ? "missing" : "all"}
+      />
       
     </div>
   );

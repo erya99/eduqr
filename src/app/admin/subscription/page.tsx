@@ -4,6 +4,7 @@ import { Check, Star } from "lucide-react";
 import PaytrButton from "@/components/admin/PaytrButton"; 
 import { PrismaClient } from "@prisma/client";
 import { currentUser } from "@/lib/auth";
+import SubscriptionStatus from "@/components/admin/SubscriptionStatus";
 
 const prisma = new PrismaClient();
 
@@ -12,6 +13,14 @@ export default async function SubscriptionPage() {
   const restaurant = await prisma.restaurant.findFirst({ where: { userId: user?.id } });
 
   const isSubscribed = restaurant?.isSubscribed && restaurant.subscriptionEnds && restaurant.subscriptionEnds > new Date();
+
+  const payments = restaurant
+    ? await prisma.payment.findMany({
+        where: { restaurantId: restaurant.id },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+      })
+    : [];
 
   // YENİLENEN ÖZELLİK LİSTESİ
   const features = [
@@ -26,6 +35,10 @@ export default async function SubscriptionPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] py-12 space-y-8">
+      {restaurant && (
+        <SubscriptionStatus subscriptionEnds={restaurant.subscriptionEnds} payments={payments} />
+      )}
+
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold">Abonelik Seçenekleri</h1>
         <p className="text-muted-foreground">İşletmenize en uygun planı seçin, hemen başlayın.</p>

@@ -1,18 +1,23 @@
+import { splitLabels } from "@/lib/allergens";
 import { PrismaClient } from "@prisma/client";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Instagram, Facebook, Twitter, Globe, ArrowLeft, ShoppingBag } from "lucide-react";
+import { Instagram, Facebook, Twitter, Globe, ArrowLeft } from "lucide-react";
 import ProductCard from "@/components/menu/ProductCard";
 import ViewTracker from "@/components/menu/ViewTracker";
 import SpinWheel from "@/components/menu/SpinWheel";
+import ThemeOnBody from "@/components/menu/ThemeOnBody";
 import ModernMenu from "@/components/menu/ModernMenu";
 import NewGenMenu from "@/components/menu/NewGenMenu"; // 👈 YENİ: Import edildi
 import FeedbackButton from "@/components/menu/FeedbackButton";
 import PdfDownloader from "@/components/menu/PdfDownloader";
 import FloatingReviewBtn from "@/components/menu/FloatingReviewBtn";
 import MenuChatbot from "@/components/menu/MenuChatbot";
+import MenuHomeLink from "@/components/menu/MenuHomeLink";
+import { barItemClass } from "@/components/menu/barItem";
+import CategoryTabs from "@/components/menu/CategoryTabs";
 import { getWheelItems } from "@/actions/wheel-actions";
 
 const prisma = new PrismaClient();
@@ -66,6 +71,7 @@ export default async function MenuPage({ params, searchParams }: Props) {
 
   const activeCategory = cat ? restaurant.categories.find((c: any) => c.id === cat) : null;
   const nonEmptyCategories = restaurant.categories.filter((c: any) => c.products.length > 0);
+  const hasCategoryImages = nonEmptyCategories.some((c: any) => c.imageUrl);
   const allProducts = restaurant.categories.flatMap((c: any) =>
     c.products.map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price), imageUrl: p.imageUrl }))
   );
@@ -77,19 +83,26 @@ export default async function MenuPage({ params, searchParams }: Props) {
       price: Number(p.price),
       imageUrl: p.imageUrl,
       description: p.description,
+      ingredients: p.ingredients,
       allergens: p.allergens || [],
-      calories: p.calories || null,
+      allergensConfirmed: p.allergensConfirmed,
+      tags: p.tags || [],
+      calories: p.calories,
       priceLabel: p.priceLabel,
       categoryName: c.name,
+      variants: p.variants.map((v: any) => ({ name: v.name, price: Number(v.price) })),
+      crossSellIds: p.crossSellIds,
     }))
   );
 
   return (
     <div 
       data-theme={restaurant.colorPalette || "blue"}
-      className="min-h-screen relative text-gray-900 dark:text-gray-100 transition-colors duration-300 pb-24 overflow-x-hidden"
+      className={`min-h-screen relative text-gray-900 dark:text-gray-100 transition-colors duration-300 pb-24 overflow-x-clip ${isModernDesign && !isPdfMode ? "bg-[#faf6ef] dark:bg-[#14110e]" : ""}`}
     >
       
+      <ThemeOnBody theme={restaurant.colorPalette || "blue"} />
+
       {isPdfMode && (
         <PdfDownloader elementId="menu-container" filename={`${restaurant.slug}-menu`} />
       )}
@@ -108,15 +121,6 @@ export default async function MenuPage({ params, searchParams }: Props) {
           </div>
 
           <ViewTracker restaurantId={restaurant.id} />
-          
-          {/* Yeni Nesil Tasarımda bu global butonları gizliyoruz çünkü kendi içinde var */}
-          {!isNewGenDesign && (
-             <>
-                <SpinWheel items={wheelItems} />
-                <FloatingReviewBtn url={restaurant.googlePlaceUrl} />
-                <MenuChatbot products={allProductsFull} />
-             </>
-          )}
         </>
       )}
 
@@ -147,6 +151,7 @@ export default async function MenuPage({ params, searchParams }: Props) {
                     restaurant={restaurant} 
                     categories={restaurant.categories} 
                     wheelItems={wheelItems}
+                    allProducts={allProducts}
                 />
             ) : isModernDesign ? (
                 // 2. MODERN MENÜ
@@ -154,6 +159,17 @@ export default async function MenuPage({ params, searchParams }: Props) {
             ) : (
                 // 3. KLASİK MENÜ (Varsayılan)
                 <>
+                    {activeCategory ? (
+                    <>
+                    <header className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-[#0a0a0a]">
+                        <Link href={`/${slug}`} aria-label="Tüm kategoriler" className="p-2.5 rounded-full bg-gray-100 dark:bg-gray-800">
+                            <ArrowLeft className="w-6 h-6" />
+                        </Link>
+                        <p className="text-lg font-bold">{restaurant.name}</p>
+                    </header>
+                    <CategoryTabs slug={slug} categories={nonEmptyCategories.map((c: any) => ({ id: c.id, name: c.name }))} activeId={activeCategory.id} />
+                    </>
+                    ) : (
                     <header className="relative">
                         <div className="relative h-56 md:h-80 w-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
                         {restaurant.coverUrl ? (
@@ -162,11 +178,6 @@ export default async function MenuPage({ params, searchParams }: Props) {
                             <div className="w-full h-full bg-gradient-to-r from-[var(--brand-primary)] to-slate-900 opacity-90" />
                         )}
                         <div className="absolute inset-0 bg-black/40" />
-                        {activeCategory && (
-                            <Link href={`/${slug}`} className="absolute top-4 left-4 z-20 bg-white/10 backdrop-blur-md p-2.5 rounded-full text-white border border-white/10">
-                            <ArrowLeft className="w-6 h-6" />
-                            </Link>
-                        )}
                         </div>
                         <div className="container mx-auto px-4 relative -mt-20 z-10 text-center">
                             <div className="relative w-32 h-32 mx-auto rounded-full border-4 border-white dark:border-gray-800 overflow-hidden bg-white shadow-xl">
@@ -178,16 +189,15 @@ export default async function MenuPage({ params, searchParams }: Props) {
                                     </div>
                                 )}
                             </div>
-                            {!activeCategory && (
                             <div className="mt-4">
                                 <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{restaurant.name}</h1>
                                 <p className="text-gray-600 dark:text-gray-300 mt-2 text-sm max-w-md mx-auto">{restaurant.description || "Hoş geldiniz!"}</p>
                             </div>
-                            )}
                         </div>
                     </header>
+                    )}
 
-                    <main className="container mx-auto px-4 mt-10 mb-20">
+                    <main className="container mx-auto px-4 mt-8 mb-10">
                         {activeCategory ? (
                         <div className="animate-in fade-in slide-in-from-right-4 duration-300">
                             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
@@ -203,16 +213,19 @@ export default async function MenuPage({ params, searchParams }: Props) {
                         ) : (
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in fade-in zoom-in-95 duration-500">
                             {nonEmptyCategories.map((category: any) => (
-                                <Link href={`/${slug}?cat=${category.id}`} key={category.id} className="group relative h-40 md:h-56 rounded-2xl overflow-hidden shadow-sm border border-transparent dark:border-gray-800">
-                                {category.imageUrl ? (
-                                    <Image src={category.imageUrl} alt={category.name} fill className="object-cover"/>
-                                ) : (
-                                    <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200" />
+                                <Link
+                                  href={`/${slug}?cat=${category.id}`}
+                                  key={category.id}
+                                  className={`relative rounded-2xl overflow-hidden shadow-sm flex flex-col p-4 text-center ${hasCategoryImages ? "h-40 md:h-56" : "min-h-24"} ${category.imageUrl ? "justify-end text-white" : "justify-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"}`}
+                                >
+                                {category.imageUrl && (
+                                    <>
+                                    <Image src={category.imageUrl} alt="" fill className="object-cover"/>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                    </>
                                 )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
-                                    <h2 className="text-white text-lg font-bold text-center">{category.name}</h2>
-                                    <p className="text-white/70 text-xs text-center">{category.products.length} Ürün</p>
-                                </div>
+                                <h2 className="relative text-lg font-bold">{category.name}</h2>
+                                <p className="relative text-sm opacity-75">{category.products.length} ürün</p>
                                 </Link>
                             ))}
                         </div>
@@ -231,6 +244,11 @@ export default async function MenuPage({ params, searchParams }: Props) {
                         <div className="flex flex-wrap gap-4">
                             {category.products.map((product: any) => {
                                 const hasVariants = product.variants && product.variants.length > 0;
+                                const labels = splitLabels(product);
+                                const warnings = [
+                                    ...labels.notices.map((n) => n.label),
+                                    ...(labels.allergens.length > 0 ? [`Alerjen: ${labels.allergens.map((a) => a.label).join(", ")}`] : []),
+                                ];
 
                                 return (
                                     <div 
@@ -281,10 +299,13 @@ export default async function MenuPage({ params, searchParams }: Props) {
                                             </div>
                                         )}
 
-                                        {product.description && (
+                                        {(product.ingredients || product.description) && (
                                             <p className="text-xs text-gray-600 leading-snug mt-2 pt-1 border-t border-gray-100">
-                                                {product.description}
+                                                {product.ingredients ? `İçindekiler: ${product.ingredients}` : product.description}
                                             </p>
+                                        )}
+                                        {warnings.length > 0 && (
+                                            <p className="text-xs font-bold text-black leading-snug mt-1">{warnings.join(" · ")}</p>
                                         )}
                                     </div>
                                 );
@@ -297,46 +318,39 @@ export default async function MenuPage({ params, searchParams }: Props) {
       </div>
 
       {!isPdfMode && (
-        <footer className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-[#0a0a0a]/90 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 px-6 py-3 z-50 safe-area-bottom">
-            <div className="container mx-auto flex items-center justify-between max-w-md">
-            <div className="flex gap-5 items-center">
-                <Link href={`/${slug}`} className="flex flex-col items-center gap-1 text-gray-400 hover:text-[var(--brand-primary)] dark:hover:text-blue-400 transition">
-                    <div className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-blue-900/20 transition">
-                        <ShoppingBag size={20} />
-                    </div>
-                </Link>
-
+        <>
+          {/* Sayfa sonu: Google değerlendirmesi ve sosyal medya */}
+          <div className="flex flex-col items-center gap-6 px-4 py-8">
+            <FloatingReviewBtn url={restaurant.googlePlaceUrl} />
+            <div className="flex gap-6 empty:hidden">
                 {restaurant.instagramUrl && (
-                    <a href={restaurant.instagramUrl} target="_blank" className="text-[#E1306C] hover:opacity-80 transition-opacity" aria-label="Instagram">
-                        <Instagram size={20} />
-                    </a>
+                    <a href={restaurant.instagramUrl} target="_blank" className="p-2 text-[#E1306C]" aria-label="Instagram"><Instagram size={24} /></a>
                 )}
-                
                 {restaurant.facebookUrl && (
-                    <a href={restaurant.facebookUrl} target="_blank" className="text-[#1877F2] hover:opacity-80 transition-opacity" aria-label="Facebook">
-                        <Facebook size={20} />
-                    </a>
+                    <a href={restaurant.facebookUrl} target="_blank" className="p-2 text-[#1877F2]" aria-label="Facebook"><Facebook size={24} /></a>
                 )}
-
                 {restaurant.twitterUrl && (
-                    <a href={restaurant.twitterUrl} target="_blank" className="text-[#1DA1F2] hover:opacity-80 transition-opacity" aria-label="Twitter">
-                        <Twitter size={20} />
-                    </a>
+                    <a href={restaurant.twitterUrl} target="_blank" className="p-2 text-[#1DA1F2]" aria-label="Twitter"><Twitter size={24} /></a>
                 )}
-
                 {restaurant.websiteUrl && (
-                    <a href={restaurant.websiteUrl} target="_blank" className="text-blue-600 hover:opacity-80 transition-opacity" aria-label="Web Sitesi">
-                        <Globe size={20} />
-                    </a>
+                    <a href={restaurant.websiteUrl} target="_blank" className="p-2 text-blue-600" aria-label="Web Sitesi"><Globe size={24} /></a>
                 )}
             </div>
-            
-            <div className="flex items-center gap-4">
+          </div>
+
+          <footer className="fixed bottom-0 left-0 right-0 z-50">
+            {/* Bulanıklık ayrı katmanda: footer'da olsa çark ve arama pencereleri çubuğun içine sıkışır */}
+            <div className="absolute inset-0 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800" />
+            <div className="relative mx-auto flex max-w-md items-center justify-around px-2 py-2.5">
+                <MenuHomeLink slug={slug} />
+                <MenuChatbot products={allProductsFull} />
+                {/* Yeni Nesil tasarımda çark, açılış ekranındaki "Fırsatlar" düğmesinde */}
+                {!isNewGenDesign && <SpinWheel restaurantId={restaurant.id} items={wheelItems} />}
                 <FeedbackButton restaurantId={restaurant.id} />
-                <ThemeToggle />
+                <ThemeToggle triggerClassName={barItemClass} label="Görünüm" />
             </div>
-            </div>
-        </footer>
+          </footer>
+        </>
       )}
     </div>
   );

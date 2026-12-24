@@ -57,3 +57,23 @@ export async function deleteReview(reviewId: string) {
     return { success: false, error: "Silinirken bir hata oluştu." };
   }
 }
+
+// 3. Okundu İşareti
+export async function setReviewRead(reviewId: string, isRead: boolean) {
+  const restaurant = await requireOwnRestaurant();
+  const { count } = await prisma.review.updateMany({
+    where: { id: reviewId, restaurantId: restaurant.id },
+    data: { isRead },
+  });
+  if (count === 0) throw new Error("Yetkisiz işlem");
+  revalidatePath("/admin/reviews");
+}
+
+export async function markAllReviewsRead() {
+  const restaurant = await requireOwnRestaurant();
+  await prisma.review.updateMany({
+    where: { restaurantId: restaurant.id, isRead: false },
+    data: { isRead: true },
+  });
+  revalidatePath("/admin/reviews");
+}

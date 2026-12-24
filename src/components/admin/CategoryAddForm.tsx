@@ -38,7 +38,7 @@ export default function CategoryAddForm() {
       ref={ref}
       className="space-y-4"
     >
-      <div className="flex gap-4 items-end">
+      <div className="flex flex-wrap gap-3 items-end sm:flex-nowrap">
         
         {/* --- RESİM YÜKLEME ALANI --- */}
         <div className="flex-shrink-0">
@@ -66,7 +66,7 @@ export default function CategoryAddForm() {
                                 className="w-16 h-16 bg-gray-50 border-2 border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center text-gray-400 hover:bg-gray-100 hover:border-gray-400 transition"
                             >
                                 <ImageIcon size={20} />
-                                <span className="text-[9px] mt-1">Görsel</span>
+                                <span className="text-xs mt-1">Resim</span>
                             </button>
                         );
                     }}
@@ -78,18 +78,19 @@ export default function CategoryAddForm() {
         </div>
 
         {/* --- İSİM ALANI --- */}
-        <div className="grid w-full gap-1.5">
+        <div className="grid min-w-0 flex-1 gap-1.5">
             <Input 
                 type="text" 
                 name="name" 
-                placeholder="Kategori Adı (Örn: Tatlılar)" 
+                aria-label="Kategori adı"
+                placeholder="Örn: Tatlılar" 
                 required 
                 className="h-16 text-lg"
             />
         </div>
         
         {/* --- KAYDET BUTONU --- */}
-        <Button type="submit" disabled={isSubmitting} className="h-16 px-6">
+        <Button type="submit" disabled={isSubmitting} className="h-14 w-full px-6 text-base sm:h-16 sm:w-auto">
             {isSubmitting ? <Loader2 className="animate-spin" /> : <Plus className="mr-2 h-5 w-5" />}
             Ekle
         </Button>

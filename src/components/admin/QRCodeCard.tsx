@@ -18,35 +18,38 @@ export default function QRCodeCard({ slug }: { slug: string }) {
     setMenuUrl(`${window.location.origin}/${slug}`);
   }, [slug]);
 
+  // Baskıda net çıksın diye büyük indirilir
   const downloadQRCode = () => {
     const svg = qrRef.current?.querySelector("svg");
-    if (svg) {
-      const svgData = new XMLSerializer().serializeToString(svg);
+    if (!svg) return;
+
+    const width = 1000;
+    const large = svg.cloneNode(true) as SVGElement;
+    large.setAttribute("width", String(width));
+    large.setAttribute("height", String(width));
+
+    const img = new Image();
+    img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      const img = new Image();
-      
-      img.onload = () => {
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx?.drawImage(img, 0, 0);
-        const pngFile = canvas.toDataURL("image/png");
-        
-        const downloadLink = document.createElement("a");
-        downloadLink.download = `${slug}-qr-code.png`;
-        downloadLink.href = pngFile;
-        downloadLink.click();
-      };
-      
-      img.src = "data:image/svg+xml;base64," + btoa(svgData);
-    }
+      if (!ctx) return;
+
+      canvas.width = width;
+      canvas.height = width;
+      ctx.drawImage(img, 0, 0, width, width);
+
+      const downloadLink = document.createElement("a");
+      downloadLink.download = `${slug}-qr-code.png`;
+      downloadLink.href = canvas.toDataURL("image/png");
+      downloadLink.click();
+    };
+    img.src = "data:image/svg+xml;base64," + btoa(new XMLSerializer().serializeToString(large));
   };
 
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">Menü QR Kodu</CardTitle>
-        <Download className="h-4 w-4 text-muted-foreground cursor-pointer hover:text-black" onClick={downloadQRCode}/>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center pt-6 space-y-4">
         
@@ -68,11 +71,11 @@ export default function QRCodeCard({ slug }: { slug: string }) {
           <p className="text-xs text-muted-foreground mb-2">
             Bu kodu indirip masalara yapıştırabilirsiniz.
           </p>
-          <p className="text-[10px] text-gray-400 break-all px-4">
+          <p className="text-xs text-gray-500 break-all px-4 mb-3">
             {menuUrl}
           </p>
-          <Button variant="outline" size="sm" onClick={downloadQRCode}>
-            <Download className="mr-2 h-4 w-4" /> PNG İndir
+          <Button variant="outline" onClick={downloadQRCode}>
+            <Download className="mr-2 h-4 w-4" /> QR kodu indir
           </Button>
         </div>
       </CardContent>

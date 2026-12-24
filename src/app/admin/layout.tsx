@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import AdminNav from "@/components/admin/AdminNav";
 import { PrismaClient } from "@prisma/client";
 import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { 
-  LayoutDashboard, 
-  UtensilsCrossed, 
-  ListChecks, 
-  Settings, 
-  CreditCard, 
   Gift, 
   LogOut,
   Menu,
   QrCode,
-  Store,
-  MessageSquare // <-- YENİ EKLENDİ
+  Store
 } from "lucide-react";
 import {
   Sheet,
@@ -44,17 +39,6 @@ export default async function AdminLayout({
     restaurant?.subscriptionEnds && 
     restaurant.subscriptionEnds > new Date();
 
-  // --- MENÜ LİNKLERİ ---
-  const sidebarLinks = [
-    { href: "/admin", label: "Panel", icon: LayoutDashboard },
-    { href: "/admin/products", label: "Ürünler", icon: UtensilsCrossed },
-    { href: "/admin/categories", label: "Kategoriler", icon: ListChecks },
-    { href: "/admin/marketing", label: "Kampanyalar (Çark)", icon: Gift, highlight: true },
-    { href: "/admin/reviews", label: "Değerlendirmeler", icon: MessageSquare }, // <-- YENİ EKLENDİ
-    { href: "/admin/subscription", label: "Abonelik", icon: CreditCard },
-    { href: "/admin/settings", label: "Ayarlar", icon: Settings },
-  ];
-
   const NavContent = () => (
     <div className="flex flex-col h-full bg-muted/40 dark:bg-gray-900/50 border-r border-border">
       {/* HEADER LOGO KISMI */}
@@ -71,24 +55,7 @@ export default async function AdminLayout({
       </div>
       
       {/* MENÜ LİSTESİ */}
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-        {sidebarLinks.map((link) => (
-          <Link key={link.href} href={link.href}>
-            <Button 
-              variant="ghost" 
-              className={`w-full justify-start mb-1 h-10 px-3
-                ${link.highlight 
-                  ? "text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 font-medium" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-background/80"
-                }
-              `}
-            >
-              <link.icon className={`mr-3 h-4 w-4 ${link.highlight ? "animate-pulse" : ""}`} />
-              {link.label}
-            </Button>
-          </Link>
-        ))}
-      </nav>
+      <AdminNav />
 
       {/* ÇIKIŞ BUTONU */}
       <div className="p-4 border-t border-border mt-auto bg-background/30">

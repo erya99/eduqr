@@ -2,17 +2,22 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { Search } from "lucide-react";
+import ProductDetail from "./ProductDetail";
+import { barItemClass } from "./barItem";
 import { filterMenu, FilterableProduct } from "@/lib/menu-filter";
 
 interface Message {
   role: "user" | "bot";
   text: string;
   products?: FilterableProduct[];
+  showCategories?: boolean;
+  showAll?: boolean;
 }
 
 const SUGGESTIONS = [
   "Glutensiz ürünler",
-  "50 TL altı",
+  "100 TL altı",
   "Vegan seçenekler",
   "En ucuz",
   "Acısız",
@@ -29,10 +34,13 @@ const fmt = (p: number) =>
 export default function MenuChatbot({ products }: { products: FilterableProduct[] }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [detail, setDetail] = useState<FilterableProduct | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const categories = [...new Set(products.map((p) => p.categoryName).filter((c): c is string => !!c))];
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "bot",
-      text: "Merhaba! Menüde arama yapmanıza yardımcı olabilirim. Ne arıyorsunuz?",
+      text: "Ne arıyorsunuz? Yazın ya da aşağıdan seçin.",
     },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -49,20 +57,29 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
     setMessages((prev) => [
       ...prev,
       { role: "user", text: query },
-      { role: "bot", text: result.message, products: result.products },
+      { role: "bot", text: result.message, products: result.products, showCategories: result.showCategories },
     ]);
     setInput("");
   };
 
+  const showCategory = (name: string) => {
+    const inCategory = products.filter((p) => p.categoryName === name);
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", text: name },
+      { role: "bot", text: `${name}: ${inCategory.length} ürün`, products: inCategory },
+    ]);
+  };
+
   return (
     <>
-      {/* Floating Button */}
+      {/* Alt çubuktaki düğme */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-40 right-4 z-40 w-12 h-12 rounded-full bg-[var(--brand-primary)] text-white shadow-lg flex items-center justify-center text-xl hover:scale-110 transition-transform"
-        aria-label="Menü asistanı"
+        className={barItemClass}
       >
-        🔍
+        <Search size={22} />
+        Ara
       </button>
 
       {/* Chat Panel */}
@@ -78,15 +95,13 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
               <div className="flex items-center gap-2">
-                <span className="text-xl">🤖</span>
-                <div>
-                  <p className="font-bold text-sm text-gray-900 dark:text-white">Menü Asistanı</p>
-                  <p className="text-[10px] text-gray-400">Filtreleme & Arama</p>
-                </div>
+                <Search size={20} className="text-[var(--brand-primary)]" />
+                <p className="font-bold text-lg text-gray-900 dark:text-white">Menüde ara</p>
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-lg font-bold"
+                aria-label="Kapat"
+                className="p-2 text-gray-500 hover:text-gray-600 dark:hover:text-gray-200 text-lg font-bold"
               >
                 ✕
               </button>
@@ -110,39 +125,59 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
                     {/* Ürün kartları */}
                     {msg.products && msg.products.length > 0 && (
                       <div className="mt-2 space-y-2">
-                        {msg.products.slice(0, 5).map((p) => (
-                          <div
+                        {(msg.showAll ? msg.products : msg.products.slice(0, 5)).map((p) => (
+                          <button
+                            type="button"
                             key={p.id}
-                            className="flex items-center gap-3 p-2 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm"
+                            onClick={() => {
+                              setDetail(p);
+                              setDetailOpen(true);
+                            }}
+                            className="flex w-full items-center gap-3 p-3 text-left bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm"
                           >
-                            {p.imageUrl ? (
+                            {p.imageUrl && (
                               <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
                                 <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />
-                              </div>
-                            ) : (
-                              <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xl flex-shrink-0">
-                                🍽️
                               </div>
                             )}
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{p.name}</p>
                               {p.categoryName && (
-                                <p className="text-[10px] text-gray-400 truncate">{p.categoryName}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{p.categoryName}</p>
                               )}
-                              {p.calories && (
-                                <p className="text-[10px] text-gray-400">🔥 {p.calories} kcal</p>
+                              {p.calories != null && (
+                                <p className="text-xs text-gray-500 dark:text-gray-400">🔥 {p.calories} kcal</p>
                               )}
                             </div>
                             <span className="text-sm font-bold text-[var(--brand-primary)] flex-shrink-0">
                               {fmt(p.price)}
                             </span>
-                          </div>
+                          </button>
                         ))}
-                        {msg.products.length > 5 && (
-                          <p className="text-xs text-gray-400 text-center">
-                            +{msg.products.length - 5} ürün daha
-                          </p>
+                        {msg.products.length > 5 && !msg.showAll && (
+                          <button
+                            type="button"
+                            onClick={() => setMessages((prev) => prev.map((m, n) => (n === i ? { ...m, showAll: true } : m)))}
+                            className="w-full py-3 rounded-xl text-sm font-semibold text-[var(--brand-primary)] bg-gray-100 dark:bg-gray-800"
+                          >
+                            {msg.products.length - 5} ürün daha göster
+                          </button>
                         )}
+                      </div>
+                    )}
+
+                    {msg.showCategories && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {categories.map((c) => (
+                          <button
+                            type="button"
+                            key={c}
+                            onClick={() => showCategory(c)}
+                            className="px-4 py-2.5 rounded-full border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-800 dark:text-gray-100"
+                          >
+                            {c}
+                          </button>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -158,7 +193,7 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
                   <button
                     key={s}
                     onClick={() => handleSend(s)}
-                    className="flex-shrink-0 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 text-xs text-gray-600 dark:text-gray-300 hover:bg-[var(--brand-primary)] hover:text-white transition-colors"
+                    className="flex-shrink-0 px-4 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-sm text-gray-700 dark:text-gray-300 hover:bg-[var(--brand-primary)] hover:text-white transition-colors"
                   >
                     {s}
                   </button>
@@ -172,18 +207,23 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend(input)}
-                placeholder="Örn: glutensiz, 50 TL altı..."
-                className="flex-1 px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm outline-none focus:border-[var(--brand-primary)] text-gray-900 dark:text-white"
+                placeholder="Örn: çorba, glutensiz, 100 TL altı"
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-base outline-none focus:border-[var(--brand-primary)] text-gray-900 dark:text-white"
               />
               <button
                 onClick={() => handleSend(input)}
-                className="w-10 h-10 rounded-full bg-[var(--brand-primary)] text-white flex items-center justify-center hover:opacity-90 transition-opacity flex-shrink-0"
+                aria-label="Ara"
+                className="w-11 h-11 rounded-full bg-[var(--brand-primary)] text-white flex items-center justify-center hover:opacity-90 transition-opacity flex-shrink-0"
               >
                 ↑
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {detail && (
+        <ProductDetail product={detail} allProducts={products} open={detailOpen} onOpenChange={setDetailOpen} />
       )}
     </>
   );

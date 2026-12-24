@@ -31,7 +31,7 @@ export async function POST(req: Request) {
         // PayTR aynı bildirimi tekrar gönderebilir: süre yalnızca ilk bildirimde uzatılır
         const { count } = await tx.payment.updateMany({
           where: { merchantOid: merchant_oid, status: { not: "success" } },
-          data: { status: "success" }
+          data: { status: "success", paidAt: new Date() }
         });
 
         const payment = await tx.payment.findUniqueOrThrow({

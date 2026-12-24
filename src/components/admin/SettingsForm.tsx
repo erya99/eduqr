@@ -105,7 +105,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label>Restoran Bağlantısı (Link)</Label>
+            <Label>Menünüzün internet adresi</Label>
             <div className="flex items-center space-x-2">
               <span className="text-gray-500 text-sm bg-gray-100 dark:bg-gray-700 dark:text-gray-300 p-2 rounded-l-md border border-r-0 dark:border-gray-600">/</span>
               <Input
@@ -173,14 +173,14 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Klasik</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Görsel ağırlıklı kartlar.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Fotoğraflı kartlar.</p>
             </div>
             {formData.template === 'classic' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />
             )}
           </div>
 
-          {/* Modern (Görselsiz) Tasarım Seçeneği */}
+          {/* Sade (fotoğrafsız) tasarım; kayıtlı değeri "modern" */}
           <div 
             onClick={() => setFormData({ ...formData, template: 'modern' })}
             className={`
@@ -198,8 +198,8 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
               <List size={24} />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 dark:text-white">Modern</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Sade liste görünümü.</p>
+              <h3 className="font-semibold text-gray-900 dark:text-white">Sade (fotoğrafsız)</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Krem zeminde yazılı liste.</p>
             </div>
             {formData.template === 'modern' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />
@@ -225,7 +225,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Yeni Nesil</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Açılış ekranlı (Landing).</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Fotoğraflı. Önce karşılama ekranı açılır.</p>
             </div>
             {formData.template === 'new-gen' && (
               <div className="absolute top-3 right-3 h-2.5 w-2.5 bg-blue-600 rounded-full animate-pulse" />
@@ -281,7 +281,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
                         </Button>
                     )}
                  </UploadWidget>
-                 <p className="text-xs text-gray-500 text-center mt-1">Kare (1:1)</p>
+                 <p className="text-xs text-gray-500 text-center mt-1">Kare resim</p>
               </div>
             </div>
           </div>
@@ -353,7 +353,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-1">
                       <Smartphone className="w-6 h-6 opacity-50" />
-                      <span className="text-[10px]">Dikey (9:16)</span>
+                      <span className="text-xs">Dikey resim</span>
                   </div>
                 )}
               </div>
@@ -376,7 +376,7 @@ export default function SettingsForm({ restaurant }: SettingsFormProps) {
                         </Button>
                     )}
                 </UploadWidget>
-                <p className="text-xs text-gray-500 text-center mt-1">1080x1920 px önerilir.</p>
+                <p className="text-xs text-gray-500 text-center mt-1">Telefonla dik çekilmiş fotoğraf uygundur.</p>
               </div>
             </div>
           </div>

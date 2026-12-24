@@ -59,9 +59,13 @@ model Restaurant {
 
   // --- OYUNLAŞTIRMA (ÇARKIFELEK) ---
   wheelItems   WheelItem[] 
+  coupons      Coupon[]
 
   // --- DEĞERLENDİRME (GİZLİ MÜŞTERİ) ---
   reviews      Review[]    // <-- YENİ EKLENDİ
+
+  priceBatches PriceBatch[] // Toplu fiyat güncellemeleri
+  dailyStats   DailyStat[]  // Günlük menü görüntülenmeleri
 
   colorPalette String     @default("blue") // blue, red, orange, green, purple
 
@@ -77,6 +81,8 @@ model Payment {
   merchantOid    String     @unique 
   amount         Decimal    
   status         String     
+  planType       String?    // "monthly" veya "yearly"; eski kayıtlarda boş
+  paidAt         DateTime?  // PayTR onayının geldiği an
   createdAt      DateTime   @default(now())
   
   restaurantId String
@@ -106,7 +112,10 @@ model Product {
   isAvailable Boolean  @default(true)
   order        Int      @default(0)
 
+  ingredients  String?  @db.Text // İçindekiler
   allergens    String[] @default([])
+  allergensConfirmed Boolean @default(false) // İşletme alerjen bilgisini kontrol edip onayladı
+  tags         String[] @default([]) // spicy, vegan, alcohol, pork
   calories     Int?
   crossSellIds String[] @default([])
   priceLabel  String?  @default("Standart")
@@ -130,6 +139,48 @@ model ProductVariant {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
+// --- GÜNLÜK İSTATİSTİK ---
+
+model DailyStat {
+  id           String     @id @default(cuid())
+  date         DateTime   @db.Date // Türkiye saatine göre gün
+  views        Int        @default(0)
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, date])
+}
+
+// --- TOPLU FİYAT GÜNCELLEME ---
+
+// Tek seferde yapılan toplu güncelleme; geri almak için eski fiyatlar saklanır
+model PriceBatch {
+  id           String        @id @default(cuid())
+  summary      String        // Örn: "12 ürüne %10 zam"
+  createdAt    DateTime      @default(now())
+  revertedAt   DateTime?
+  changes      PriceChange[]
+
+  restaurantId String
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, createdAt])
+}
+
+model PriceChange {
+  id          String     @id @default(cuid())
+  productId   String     // Ürün silinse de geçmiş kalsın diye ilişki kurulmaz
+  variantName String?    // Boşsa ürünün ana fiyatı
+  oldPrice    Decimal
+  newPrice    Decimal
+
+  batchId     String
+  batch       PriceBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
 // --- DEĞERLENDİRME SİSTEMİ (YENİ) ---
 
 model Review {
@@ -137,6 +188,7 @@ model Review {
   rating       Int        // 1-5 arası puan
   comment      String?    @db.Text // Müşteri yorumu
   contactInfo  String?    // İsteğe bağlı ad/soyad veya telefon
+  isRead       Boolean    @default(false) // İşletme okudu mu
   createdAt    DateTime   @default(now())
   
   restaurantId String
@@ -174,6 +226,23 @@ model InvoiceLog {
   amount       Decimal
   
   issuedAt     DateTime @default(now())
+}
+
+// --- ÇARK KUPONLARI ---
+
+model Coupon {
+  id           String     @id @default(cuid())
+  code         String     // Müşterinin kasada gösterdiği kod
+  label        String     // Kazanıldığı andaki ödül adı
+  createdAt    DateTime   @default(now())
+  expiresAt    DateTime
+  usedAt       DateTime?
+
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([restaurantId, code])
+  @@index([restaurantId, createdAt])
 }
 
 // --- OYUNLAŞTIRMA (ÇARKIFELEK ÖDÜLLERİ) ---

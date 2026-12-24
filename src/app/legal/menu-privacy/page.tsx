@@ -36,8 +36,10 @@ export default function MenuPrivacyPage() {
           yazdığınız ad veya telefon numarası.
         </li>
         <li>
-          <strong>Ödül çarkını kullandığınızda:</strong> Yalnızca son çevirme zamanı, kendi cihazınızın tarayıcı
-          belleğinde (localStorage) tutulur; sunucuya gönderilmez.
+          <strong>Ödül çarkını kullandığınızda:</strong> Son çevirme zamanı ve kazandığınız kupon, kendi
+          cihazınızın tarayıcı belleğinde (localStorage) tutulur. Çarkın tekrar çevrilmesini engellemek için cihazınıza
+          24 saatlik, sizi tanımlamayan zorunlu bir çerez kaydedilir. Kupon kodu, ödül adı, geçerlilik ve kullanım tarihi,
+          işletmenin kuponu doğrulayabilmesi için kimliğinizle ilişkilendirilmeden sunucuda da saklanır.
         </li>
         <li>
           <strong>Menü asistanı (arama):</strong> Yazdığınız aramalar cihazınızda işlenir, kaydedilmez ve sunucuya
