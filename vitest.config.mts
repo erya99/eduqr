@@ -1,0 +1,9 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  // Projenin Tailwind ayarı testlerde gerekmiyor
+  css: { postcss: { plugins: [] } },
+  test: { include: ["tests/**/*.test.ts"] },
+});
