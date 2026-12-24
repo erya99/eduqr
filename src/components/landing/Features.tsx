@@ -29,7 +29,7 @@ const FEATURES = [
   },
   {
     id: 4,
-    label: "Çapraz Satış Modülü",
+    label: "Yanında Ürün Önerme",
     description: "Ürün sayfalarına tamamlayıcı öneri ekleyin. Müşteri siparişini oluştururken sistem doğal bir şekilde ek ürün önerir. Ortalama sepet değerini artırmanın en kolay yolu.",
     icon: ShoppingCart,
     image: "/feature-kebap.png",

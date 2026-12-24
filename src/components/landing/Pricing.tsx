@@ -61,7 +61,7 @@ export default function Pricing() {
                         <ul className="space-y-3 md:space-y-4 mb-6 md:mb-8 flex-1">
                             <li className="flex items-start gap-3 text-gray-700 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" /> Sınırsız fiyat ve ürün güncelleme</li>
                             <li className="flex items-start gap-3 text-gray-700 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" /> Alerjen ve kalori bildirimi dahil</li>
-                            <li className="flex items-start gap-3 text-gray-700 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" /> Çapraz satış modülü dahil</li>
+                            <li className="flex items-start gap-3 text-gray-700 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" /> Yanında ürün önerme dahil</li>
                             <li className="flex items-start gap-3 text-gray-700 text-sm"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" /> 7/24 WhatsApp destek</li>
                             <li className="flex items-start gap-3 text-green-700 text-sm font-medium bg-green-50 px-3 py-2 rounded-lg"><Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" /> Darüşşafaka burs katkısı dahil ✓</li>
                         </ul>
