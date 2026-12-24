@@ -60,7 +60,7 @@ export default function ProductForm({ product, categories = [], products = [], o
   const [allergensConfirmed, setAllergensConfirmed] = useState<boolean>(product?.allergensConfirmed ?? false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // Boy adı yalnız birden fazla boy varsa ya da daha önce yazılmışsa sorulur
+  // Porsiyon adı yalnız birden fazla porsiyon varsa ya da daha önce yazılmışsa sorulur
   const [priceLabel, setPriceLabel] = useState<string>(product?.priceLabel ?? "");
   const [hadPriceLabel] = useState(!!product?.priceLabel && product.priceLabel !== "Standart");
   const showPriceLabel = variants.length > 0 || hadPriceLabel;
@@ -181,17 +181,17 @@ export default function ProductForm({ product, categories = [], products = [], o
       <div className="border p-4 rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-gray-700 space-y-3 mt-2">
         <div className="flex items-center justify-between gap-3">
             <div>
-              <Label className="font-semibold dark:text-gray-200">Başka boyu var mı?</Label>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Örn: 1.5 porsiyon, büyük boy. Yoksa boş bırakın.</p>
+              <Label className="font-semibold dark:text-gray-200">Başka porsiyonu var mı?</Label>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Örn: 1.5 porsiyon, içecekte büyük boy. Yoksa boş bırakın.</p>
             </div>
             <Button type="button" variant="outline" onClick={addVariant} className="shrink-0 dark:bg-gray-800 dark:text-white dark:border-gray-600">
-                <Plus className="w-4 h-4 mr-1" /> Boy ekle
+                <Plus className="w-4 h-4 mr-1" /> Porsiyon ekle
             </Button>
         </div>
-        {/* Tek boy varsa ad sorulmaz */}
+        {/* Tek porsiyon varsa ad sorulmaz */}
         {showPriceLabel ? (
           <div className="grid gap-1.5">
-            <Label htmlFor="priceLabel" className="text-sm dark:text-gray-200">Yukarıdaki fiyat hangi boyun?</Label>
+            <Label htmlFor="priceLabel" className="text-sm dark:text-gray-200">Yukarıdaki fiyat hangi porsiyonun?</Label>
             <Input
               id="priceLabel"
               name="priceLabel"
@@ -207,7 +207,7 @@ export default function ProductForm({ product, categories = [], products = [], o
         {variants.map((variant, index) => (
             <div key={index} className="flex gap-2 items-end">
                 <Input 
-                    aria-label="Boy adı"
+                    aria-label="Porsiyon adı"
                     placeholder="Örn: 1.5 porsiyon" 
                     value={variant.name} 
                     onChange={(e) => updateVariant(index, "name", e.target.value)}
@@ -222,7 +222,7 @@ export default function ProductForm({ product, categories = [], products = [], o
                     required
                     className="w-24 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
                 />
-                <Button type="button" variant="ghost" size="icon" aria-label="Boyu sil" onClick={() => removeVariant(index)} className="text-red-500">
+                <Button type="button" variant="ghost" size="icon" aria-label="Porsiyonu sil" onClick={() => removeVariant(index)} className="text-red-500">
                     <Trash2 className="w-4 h-4" />
                 </Button>
             </div>

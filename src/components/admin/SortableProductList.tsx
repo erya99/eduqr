@@ -202,7 +202,7 @@ export default function SortableProductList({ products: initialProducts, categor
               <TableHead>Ürün Adı</TableHead>
               <TableHead className="hidden md:table-cell">Kategori</TableHead>
               <TableHead>Fiyat</TableHead>
-              <TableHead className="hidden md:table-cell">Boylar</TableHead>
+              <TableHead className="hidden md:table-cell">Porsiyon</TableHead>
               <TableHead className="hidden sm:table-cell">Menüde</TableHead>
               <TableHead className="hidden lg:table-cell"><span className="sr-only">İşlemler</span></TableHead>
             </TableRow>
@@ -265,7 +265,7 @@ export default function SortableProductList({ products: initialProducts, categor
                         <TableCell className="hidden md:table-cell">
                             {product.variants.length > 0 ? (
                                 <Badge variant="secondary" className="text-xs">
-                                    {product.variants.length + 1} boy
+                                    {product.variants.length + 1} porsiyon
                                 </Badge>
                             ) : (
                                 <span className="text-xs text-gray-400">-</span>
