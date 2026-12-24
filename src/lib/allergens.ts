@@ -4,25 +4,28 @@ export interface AllergenInfo {
   id: string;
   label: string;
   icon: string;
+  formLabel?: string;
+  examples?: string;
 }
 
-// Türk Gıda Kodeksi'nde bildirimi istenen 14 alerjen grubu.
+// Türk Gıda Kodeksi'nde (Ek-1) bildirimi istenen 14 alerjen grubu; hiçbiri çıkarılamaz.
+// Kafede sık geçenler üsttedir. formLabel ve examples yalnız işletmenin formunda görünür.
 // Eski kayıtlarla uyum için gluten, dairy, egg ve nuts kimlikleri korunur.
 export const ALLERGENS: AllergenInfo[] = [
-  { id: "gluten", label: "Gluten", icon: "🌾" },
-  { id: "crustaceans", label: "Kabuklu Deniz Ürünleri", icon: "🦐" },
-  { id: "egg", label: "Yumurta", icon: "🥚" },
-  { id: "fish", label: "Balık", icon: "🐟" },
-  { id: "peanuts", label: "Yer Fıstığı", icon: "🥜" },
-  { id: "soy", label: "Soya", icon: "🫘" },
-  { id: "dairy", label: "Süt / Laktoz", icon: "🥛" },
-  { id: "nuts", label: "Sert Kabuklu Yemişler", icon: "🌰" },
-  { id: "celery", label: "Kereviz", icon: "🥬" },
-  { id: "mustard", label: "Hardal", icon: "🟡" },
-  { id: "sesame", label: "Susam", icon: "⚪" },
-  { id: "sulphites", label: "Sülfitler", icon: "🍷" },
-  { id: "lupin", label: "Acı Bakla (Lupin)", icon: "🌼" },
-  { id: "molluscs", label: "Yumuşakçalar", icon: "🦑" },
+  { id: "gluten", label: "Gluten", icon: "🌾", examples: "buğday, un, ekmek" },
+  { id: "dairy", label: "Süt / Laktoz", icon: "🥛", formLabel: "Süt", examples: "peynir, yoğurt, tereyağı" },
+  { id: "egg", label: "Yumurta", icon: "🥚", examples: "mayonez, kek" },
+  { id: "nuts", label: "Sert Kabuklu Yemişler", icon: "🌰", formLabel: "Kuruyemiş", examples: "fındık, ceviz, badem, antep fıstığı" },
+  { id: "sesame", label: "Susam", icon: "⚪", examples: "simit, tahin" },
+  { id: "peanuts", label: "Yer Fıstığı", icon: "🥜", examples: "fıstık ezmesi" },
+  { id: "fish", label: "Balık", icon: "🐟", examples: "hamsi, ton balığı" },
+  { id: "crustaceans", label: "Kabuklu Deniz Ürünleri", icon: "🦐", formLabel: "Karides, yengeç, ıstakoz" },
+  { id: "molluscs", label: "Yumuşakçalar", icon: "🦑", formLabel: "Midye, kalamar, ahtapot" },
+  { id: "soy", label: "Soya", icon: "🫘", examples: "soya sosu, soya kıyması" },
+  { id: "mustard", label: "Hardal", icon: "🟡", examples: "hardal sosu" },
+  { id: "celery", label: "Kereviz", icon: "🥬", examples: "kökü ve yaprağı" },
+  { id: "sulphites", label: "Sülfitler", icon: "🍷", formLabel: "Sülfit", examples: "şarap, kuru kayısı" },
+  { id: "lupin", label: "Acı Bakla (Lupin)", icon: "🌼", formLabel: "Acı bakla", examples: "tirmis, lupin unu" },
 ];
 
 export const PRODUCT_TAGS: AllergenInfo[] = [

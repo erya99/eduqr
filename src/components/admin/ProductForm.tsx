@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
-import { Plus, Trash2, X, Image as ImageIcon, Loader2, Upload } from "lucide-react";
+import { Check, Plus, Trash2, X, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import UploadWidget from "@/components/admin/UploadWidget";
 import SuggestionPicker from "@/components/admin/SuggestionPicker";
 import Image from "next/image";
@@ -27,14 +27,17 @@ function OptionChip({ item, selected, onClick }: { item: AllergenInfo; selected:
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border transition-all ${
+      className={`flex items-center gap-2 px-3 py-2 text-left text-sm border transition-all ${item.examples || item.formLabel ? "rounded-lg" : "rounded-full"} ${
         selected
-          ? "bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-500"
+          ? "bg-blue-100 border-blue-600 font-medium text-blue-800 ring-1 ring-blue-600 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-500"
           : "bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
       }`}
     >
-      <span>{item.icon}</span>
-      <span>{item.label}</span>
+      <span>{selected ? <Check className="h-5 w-5" strokeWidth={3} /> : item.icon}</span>
+      <span>
+        {item.formLabel ?? item.label}
+        {item.examples && <span className="block text-xs opacity-75">{item.examples}</span>}
+      </span>
     </button>
   );
 }
@@ -298,7 +301,7 @@ export default function ProductForm({ product, categories = [], products = [], o
             </Button>
           </div>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {ALLERGENS.map((item) => (
             <OptionChip
               key={item.id}
