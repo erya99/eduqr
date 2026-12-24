@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { Search } from "lucide-react";
+import { barItemClass } from "./barItem";
 import { filterMenu, FilterableProduct } from "@/lib/menu-filter";
 
 interface Message {
@@ -56,13 +58,13 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
 
   return (
     <>
-      {/* Floating Button */}
+      {/* Alt çubuktaki düğme */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-40 right-4 z-40 w-12 h-12 rounded-full bg-[var(--brand-primary)] text-white shadow-lg flex items-center justify-center text-xl hover:scale-110 transition-transform"
-        aria-label="Menü asistanı"
+        className={barItemClass}
       >
-        🔍
+        <Search size={22} />
+        Ara
       </button>
 
       {/* Chat Panel */}
@@ -115,13 +117,9 @@ export default function MenuChatbot({ products }: { products: FilterableProduct[
                             key={p.id}
                             className="flex items-center gap-3 p-2 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm"
                           >
-                            {p.imageUrl ? (
+                            {p.imageUrl && (
                               <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
                                 <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />
-                              </div>
-                            ) : (
-                              <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xl flex-shrink-0">
-                                🍽️
                               </div>
                             )}
                             <div className="flex-1 min-w-0">

@@ -14,6 +14,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { barItemClass } from "./barItem";
 import { createReview } from "@/actions/review-actions";
 
 export default function FeedbackButton({ restaurantId }: { restaurantId: string }) {
@@ -41,9 +42,9 @@ export default function FeedbackButton({ restaurantId }: { restaurantId: string 
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {/* DÜZELTME: Fixed pozisyon kaldırıldı. Footer uyumlu sade buton yapıldı. */}
-        <button className="text-gray-400 hover:text-[var(--brand-primary)] dark:hover:text-blue-400 transition p-1">
-            <MessageCircleQuestion size={20} />
-            <span className="sr-only">Görüş Bildir</span>
+        <button className={barItemClass}>
+            <MessageCircleQuestion size={22} />
+            Görüş yaz
         </button>
       </DialogTrigger>
 

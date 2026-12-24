@@ -72,20 +72,16 @@ export default function ProductCard({
           hover:border-[var(--brand-primary)]"
       >
         {/* Görsel */}
-        <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800">
-          {imageUrl ? (
+        {imageUrl && (
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800">
             <Image
               src={imageUrl}
               alt={name}
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-3xl">
-              🍽️
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="flex flex-col justify-between flex-1 py-1">
           <div>
@@ -93,7 +89,7 @@ export default function ProductCard({
               {name}
             </h3>
             {(ingredients || description) && (
-              <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-300 line-clamp-2">
                 {ingredients || description}
               </p>
             )}
@@ -132,7 +128,7 @@ export default function ProductCard({
             <span className="text-lg font-bold text-[var(--brand-primary)]">
               {hasVariants ? `${fmt(price)}'den Başlayan` : fmt(price)}
             </span>
-            <button className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 hover:bg-[var(--brand-primary)] hover:text-white transition-colors">
+            <button className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-200 hover:bg-[var(--brand-primary)] hover:text-white transition-colors">
               <span className="text-lg leading-none">+</span>
             </button>
           </div>
@@ -245,13 +241,9 @@ export default function ProductCard({
                         key={p.id}
                         className="flex-shrink-0 w-24 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"
                       >
-                        {p.imageUrl ? (
+                        {p.imageUrl && (
                           <div className="relative w-full h-20">
                             <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />
-                          </div>
-                        ) : (
-                          <div className="w-full h-20 flex items-center justify-center text-2xl bg-gray-100 dark:bg-gray-700">
-                            🍽️
                           </div>
                         )}
                         <div className="p-1.5">

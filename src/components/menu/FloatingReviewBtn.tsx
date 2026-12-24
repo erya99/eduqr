@@ -11,7 +11,7 @@ export default function FloatingReviewBtn({ url }: { url: string | null }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-24 left-4 z-[40] group flex items-center justify-center animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-500"
+      className="relative group flex items-center justify-center"
     >
       {/* DÜZELTME: 'duration-[2000ms]' sınıfı KALDIRILDI. 
          Yerine 'animationDuration' stili eklendi.

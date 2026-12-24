@@ -7,6 +7,7 @@ import { spinWheel } from "@/actions/wheel-actions";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import { formatDate } from "@/lib/dates";
+import { barItemClass } from "./barItem";
 
 const WHEEL_COLORS = [
   "#F59E0B", "#EC4899", "#8B5CF6", "#3B82F6", 
@@ -146,25 +147,11 @@ export default function SpinWheel({ restaurantId, items, initialOpen = false, on
     <>
       {/* 1. Tetikleyici Buton */}
       {!isOpen && !initialOpen && (
-        <motion.button
-          onClick={() => setIsOpen(true)}
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          whileHover={{ scale: 1.1 }}
-          className="fixed bottom-24 right-4 z-40 bg-gradient-to-r from-pink-500 to-purple-600 p-4 rounded-full shadow-2xl text-white cursor-pointer group"
-        >
-          <motion.div
-            animate={{ rotate: [0, -10, 10, -10, 10, 0] }}
-            transition={{ repeat: Infinity, duration: 2, repeatDelay: 3 }}
-          >
-            <Gift size={32} strokeWidth={1.5} />
-          </motion.div>
-          {!hasSpun && (
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-white animate-bounce">
-              1
-            </span>
-          )}
-        </motion.button>
+        <button type="button" onClick={() => setIsOpen(true)} className={barItemClass}>
+          <Gift size={22} className="text-pink-600" />
+          Hediye
+          {!hasSpun && <span className="absolute right-2 top-0 h-2.5 w-2.5 rounded-full bg-red-500" />}
+        </button>
       )}
 
       {/* 2. Modal */}

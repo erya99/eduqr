@@ -5,7 +5,9 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Instagram, Globe, MessageCircle, Star, ArrowRight, ChevronLeft } from "lucide-react";
 import ProductCard from "./ProductCard";
+import { useCenterActive } from "./useCenterActive";
 import SpinWheel from "./SpinWheel";
+import { OPEN_MENU_EVENT } from "./MenuHomeLink";
 
 interface NewGenMenuProps {
   restaurant: any;
@@ -18,6 +20,7 @@ export default function NewGenMenu({ restaurant, categories, wheelItems, allProd
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showWheel, setShowWheel] = useState(false);
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id);
+  const barRef = useCenterActive<HTMLDivElement>(activeCategory);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -45,6 +48,12 @@ export default function NewGenMenu({ restaurant, categories, wheelItems, allProd
     setIsMenuOpen(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  // Alt çubuktaki "Menü" düğmesi
+  useEffect(() => {
+    window.addEventListener(OPEN_MENU_EVENT, handleOpenMenu);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, handleOpenMenu);
+  }, []);
 
   const scrollToCategory = (catId: string) => {
     setActiveCategory(catId);
@@ -101,7 +110,7 @@ export default function NewGenMenu({ restaurant, categories, wheelItems, allProd
             </div>
 
             {/* İçerik */}
-            <div className="relative z-10 p-8 pb-16 w-full max-w-md mx-auto flex flex-col gap-6">
+            <div className="relative z-10 p-8 pb-28 w-full max-w-md mx-auto flex flex-col gap-6">
                 <div className="text-center mb-2">
                      <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-wide drop-shadow-lg">
                         {restaurant.name}
@@ -187,12 +196,13 @@ export default function NewGenMenu({ restaurant, categories, wheelItems, allProd
                 </div>
             </div>
 
-            <div className="sticky top-0 z-40 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-sm shadow-sm border-b border-gray-100 dark:border-gray-800 py-3 px-2 overflow-x-auto no-scrollbar">
+            <div ref={barRef} className="sticky top-0 z-40 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-sm shadow-sm border-b border-gray-100 dark:border-gray-800 py-3 px-2 overflow-x-auto no-scrollbar">
                 <div className="flex gap-2 min-w-max px-2">
                     {categories.map((cat) => (
                         <button
                             key={cat.id}
                             onClick={() => scrollToCategory(cat.id)}
+                            aria-current={activeCategory === cat.id ? "true" : undefined}
                             className={`px-5 py-2 rounded-full text-sm font-bold transition-all border ${
                                 activeCategory === cat.id 
                                 ? "bg-[var(--brand-primary)] text-white border-[var(--brand-primary)] shadow-md shadow-[var(--brand-primary)]/20" 

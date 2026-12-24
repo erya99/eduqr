@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Category, Product, Restaurant } from "@prisma/client";
+import { Category, Product, ProductVariant, Restaurant } from "@prisma/client";
+import { useCenterActive } from "./useCenterActive";
 import { splitLabels } from "@/lib/allergens";
 
 interface ModernMenuProps {
   restaurant: Restaurant;
-  categories: (Category & { products: Product[] })[];
+  categories: (Category & { products: (Product & { variants: ProductVariant[] })[] })[];
 }
 
 function ProductBadges({ product }: { product: Product }) {
@@ -35,18 +36,19 @@ function ProductBadges({ product }: { product: Product }) {
 
 export default function ModernMenu({ restaurant, categories }: ModernMenuProps) {
   const [activeCategory, setActiveCategory] = useState<string>(categories[0]?.id || "");
+  const barRef = useCenterActive<HTMLDivElement>(activeCategory);
 
   // --- SCROLL TAKİBİ ---
   useEffect(() => {
     const handleScroll = () => {
-      const sections = categories.map(c => document.getElementById(`category-${c.id}`));
-      const scrollPosition = window.scrollY + 150; 
-
-      for (const section of sections) {
-        if (section && section.offsetTop <= scrollPosition && (section.offsetTop + section.offsetHeight) > scrollPosition) {
-            setActiveCategory(section.id.replace('category-', ''));
-        }
-      }
+      // Üst çubuğun altına ulaşan son kategori seçili sayılır
+      const current = categories
+        .filter((c) => {
+          const section = document.getElementById(`category-${c.id}`);
+          return section && section.getBoundingClientRect().top <= 150;
+        })
+        .pop();
+      setActiveCategory(current?.id ?? categories[0]?.id ?? "");
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -98,11 +100,12 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
 
       {/* --- STICKY KATEGORİ BARI --- */}
       <div className="sticky top-0 z-50 bg-[#0c0c0c]/95 backdrop-blur-md border-b border-[#333] shadow-lg">
-        <div className="flex overflow-x-auto py-4 px-4 gap-6 no-scrollbar justify-start md:justify-center">
+        <div ref={barRef} className="flex overflow-x-auto py-4 px-4 gap-6 no-scrollbar justify-start md:justify-center">
           {categories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => scrollToCategory(cat.id)}
+              aria-current={activeCategory === cat.id ? "true" : undefined}
               className={`whitespace-nowrap font-serif text-lg tracking-wide transition-colors duration-300 ${
                 activeCategory === cat.id 
                   ? "text-[#d4af37] border-b border-[#d4af37]" 
@@ -140,9 +143,20 @@ export default function ModernMenu({ restaurant, categories }: ModernMenuProps) 
                   </h3>
 
                   {/* Fiyat */}
-                  <div className="font-sans text-[#d4af37] font-bold text-lg mb-3">
-                    {formatPrice(Number(product.price))}
-                  </div>
+                  {product.variants.length === 0 ? (
+                    <div className="font-sans text-[#d4af37] font-bold text-lg mb-3">
+                      {formatPrice(Number(product.price))}
+                    </div>
+                  ) : (
+                    <ul className="font-sans w-full max-w-[260px] mb-3 space-y-1.5">
+                      {[{ id: "standart", name: product.priceLabel || "Standart", price: product.price }, ...product.variants].map((v) => (
+                        <li key={v.id} className="flex items-baseline justify-between gap-4 text-left">
+                          <span className="text-[#ccc] text-base">{v.name}</span>
+                          <span className="text-[#d4af37] font-bold text-lg whitespace-nowrap">{formatPrice(Number(v.price))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
                   {/* Eski açıklama: işletme içeriği onaylayana kadar gösterilir */}
                   {!product.ingredients && product.description && (
